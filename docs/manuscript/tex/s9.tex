@@ -1,0 +1,18 @@
+\section{Limitations and Threats to Validity}\label{sec:limits}
+\textbf{Synthetic assets.} The evaluation uses ten synthetic assets instead of real certificates and real data inventories. Ten assets are enough to display the phenomena the paper is about, but they are not a sample of any population, and they cannot support claims about the distribution of stability in practice. The parameters of the assets, their correlation and the distribution families were chosen by the pipeline's configuration and not estimated from data.
+
+\textbf{Validation on observed certificates is deferred.} A validation on the Tranco Top 200 is deferred to version 0.2.0. It would apply the framework to observed certificate lifetimes and would allow a comparison between the synthetic and the observed distribution of $\Tcert$. Until then, the framework's behaviour on observed data is unknown.
+
+\textbf{Fixed seed and single-machine execution.} All results come from a fixed seed on a single machine. Fixed seeds make the pipeline reproducible, but they also mean that the reported Monte Carlo numbers are one realisation. The Monte Carlo standard error with $10{,}000$ draws is small for the means reported but is not zero, and the sensitivity of the results to the seed has not been characterised. A different seed would give different asset parameters and a different nominal ordering.
+
+\textbf{No network-level measurement.} The framework works on parameters. It does not observe any network, any client population or any handshake. In particular the client trust horizon $h$ is an input and not a measurement, and the refined condition depends on it.
+
+\textbf{Single author.} The design, implementation, execution and interpretation were done by one author. There was no independent replication or adversarial review. The 107 automated tests guard the implementation against regressions, but they test the code against the author's specification and do not test that the specification is right. This is the usual limitation of author-on-author reasoning.
+
+\textbf{Ranking invariance is a property of the tested formulation.} The result $\tau=1.000$ in all 400 cells is a mathematical property of the tested formulation on the tested inputs, and it is not a universal empirical fact. For the classical model, the grid shifts the identity and data margins of all assets by the same quantity $Z-X$, so the order of those margins cannot change; the invariance is expected from the construction. It would not be expected for assets whose margins depend on $Z$ and $X$ differently, for example if migration time were asset-specific. The result should not be read as showing that real migration plans are insensitive to $Z$ and $X$.
+
+\textbf{Distributional assumptions.} Exp~3 results depend on the chosen marginals and on the Gaussian copula. The Gaussian copula has no tail dependence, so joint extremes are rarer under it than under some alternatives. Applying a prior to an epistemic quantity such as $Z$ presents a belief as if it were a frequency.
+
+\textbf{Metrics not evaluated.} Two of the six metrics, expected regret and value of information, are defined and not evaluated, because they require explicit loss and value functions. The conclusions about stability are therefore based on four of the six.
+
+\textbf{Classification flips are relative to the nominal classification.} A flip is counted when an asset's classification at a grid cell differs from its classification at the nominal point. A different reference, for example a classification averaged over the grid, would give different flip rates.

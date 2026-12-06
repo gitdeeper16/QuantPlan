@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+.venv/
+venv/
+.git/
+.gitignore
+results/exp1/
+results/exp2/
+results/exp3/
+results/exp4/
+data/raw/
+data/processed/
+*.pdf

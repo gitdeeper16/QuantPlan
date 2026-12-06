@@ -1,0 +1,14 @@
+version: "3.9"
+
+services:
+  quantplan:
+    build: .
+    image: quantplan:0.1.0
+    container_name: quantplan
+    working_dir: /opt/quantplan
+    command: pytest tests/ -v
+    environment:
+      - PYTHONPATH=/opt/quantplan/src
+    volumes:
+      - ./results:/opt/quantplan/results
+      - ./data:/opt/quantplan/data

@@ -1,0 +1,60 @@
+\section{Problem Formulation}\label{sec:problem}
+This section fixes five foundational decisions, then defines the migration decision as a ranking problem and decision stability formally. Appendix~A lists the notation.
+
+\subsection{Decision 1: unified symbol conventions}
+\begin{itemize}
+\item $\Tcert$: certificate identity exposure, the longest link in the chain, in years.
+\item $\Ydata$: data confidentiality lifetime, in years.
+\item $X$: migration time, the time needed to complete migration, in years.
+\item $Z$: CRQC horizon, in years.
+\end{itemize}
+The margins are
+\begin{align}
+\Mcert &= Z-(\Tcert+X),\label{eq:mcert}\\
+\Mdata &= Z-(\Ydata+X),\label{eq:mdata}\\
+\Mref &= \min(h,\Tcert)-Z,\label{eq:mref}
+\end{align}
+where $h$ is the client trust horizon, the time for which clients continue to trust the key. A margin $\Mcert$ or $\Mdata$ is a distance in years from the Mosca boundary: it is negative when the corresponding sum exceeds $Z$, which is exposure, and positive when the asset is on the safe side. The refined margin of Eq.~\eqref{eq:mref} measures the continuity window $\min(h,\Tcert)$ against $Z$ and is positive when the key is still trusted at $Z$, which is the condition for identity exposure in Decision~2. So that the three margins can be compared in one ranking metric, $\Mref$ enters the metric with the opposite sign, as $-\Mref$, which restores the convention that negative values indicate exposure.
+
+\emph{Mapping from the first paper.} QuantGuard used $X$ for the data lifetime and $Y$ for the migration time. In this paper QuantGuard's $X$ corresponds to $\Ydata$ and QuantGuard's $Y$ corresponds to $X$. A reader who compares numbers across papers should apply this mapping.
+
+\subsection{Decision 2: justification of the identity condition}
+The classical identity condition, $\Mcert=Z-(\Tcert+X)<0$, is a sufficient but not a necessary condition for identity exposure. It treats the certificate lifetime as an interval that must be protected from the moment migration is complete. It therefore overestimates exposure when $X$ is large: a long migration time makes the sum $\Tcert+X$ exceed $Z$ even when no client would still trust the key at $Z$. The classical condition adds $X$ to a lifetime, whereas exposure depends on whether a forged credential would be accepted at time $Z$.
+
+A refined condition is based on key continuity:
+\begin{quote}\itshape
+Identity exposure occurs if and only if the client trusts the key at time $Z$ and $Z<(\text{issuance time}+\Tcert)$.
+\end{quote}
+Eq.~\eqref{eq:mref} expresses the continuity window through $\min(h,\Tcert)-Z$. The refined condition contains no $X$ term, so a classification that uses only the refined margin cannot depend on $X$. Both conditions are used in the experiments, so that the gap between them can be quantified (Section~\ref{sec:results}).
+
+\subsection{Decision 3: aleatory and epistemic uncertainty}
+Uncertainty is of two kinds. \emph{Aleatory} uncertainty is natural randomness, such as variation in the time a migration takes from one execution to the next, and is modelled with probability distributions (Normal, LogNormal). \emph{Epistemic} uncertainty is lack of knowledge, such as the unknown date of a CRQC, and is modelled with ranges, scenarios or Bayesian priors. The two are not collapsed because the distinction determines what to do next. If aleatory uncertainty dominates, more data collection will not narrow the answer. If epistemic uncertainty dominates, more data or better forecasts can.
+
+\subsection{Decision 4: six stability metrics}
+No single metric captures stability. The framework uses six, defined in Section~\ref{sec:metrics}: Kendall's $\tau$, top-$k$ overlap, decision flip probability, expected regret, sensitivity threshold and value of information.
+
+\subsection{Decision 5: four experiments}
+\begin{itemize}
+\item \textbf{Exp~1 (nominal):} the baseline migration order, computed at mean values.
+\item \textbf{Exp~2 (parameter uncertainty):} one parameter at a time ($Z$, $X$, $\Tcert$), to measure sensitivity.
+\item \textbf{Exp~3 (joint uncertainty):} Monte Carlo simulation with 10{,}000 iterations and correlated draws.
+\item \textbf{Exp~4 (decision stability):} validity conditions, and the region of parameter space in which the nominal decision fails.
+\end{itemize}
+
+\subsection{The migration decision as a ranking problem}
+Let $\mathcal{A}=\{a_1,\dots,a_n\}$ be a set of assets. Each asset $a_i$ has an asset-level parameter vector $\vartheta_i=(\Tcert^{(i)},\Ydata^{(i)},h^{(i)})$. A scenario is a pair $(Z,X)$ of the horizon and the migration time, common to all assets, and the full parameter vector is $\theta=(Z,X,\vartheta_1,\dots,\vartheta_n)$. For each asset the ranking score is the smallest margin,
+\begin{equation}
+s_i(\theta)=\min\{\Mcert^{(i)},\;\Mdata^{(i)},\;-\Mref^{(i)}\},\label{eq:score}
+\end{equation}
+and the \emph{migration decision} is the ranking $\pi(\theta)$ that sorts assets by increasing $s_i(\theta)$, so that the asset with the most negative margin is first (most urgent). The accompanying \emph{classification} is $c_i(\theta)=\text{exposed}$ if $s_i(\theta)<0$ and $c_i(\theta)=\text{safe}$ otherwise. In Exp~4 the two models, classical and refined, define their own rankings and classifications: the classical model uses the classical Mosca margins and the refined model uses the refined margin.
+
+\subsection{Decision stability}
+Let $\theta_0$ be the nominal parameter vector and $\Theta$ a set of perturbed parameter vectors, either a region (Exp~2 and Exp~4) or a distribution (Exp~3). Let $\pi_0=\pi(\theta_0)$ and $c^0=c(\theta_0)$.
+
+\begin{quote}
+\textbf{Definition (ranking stability).} The decision $\pi_0$ is \emph{$\tau^*$-stable on $\Theta$} if $\tau(\pi(\theta),\pi_0)\ge\tau^*$ for every $\theta\in\Theta$ in a region, or with probability at least $1-\delta$ under a distribution on $\Theta$.
+\end{quote}
+\begin{quote}
+\textbf{Definition (classification stability).} The classification $c^0$ is \emph{stable on $\Theta$} if $c(\theta)=c^0$ for all $\theta\in\Theta$. Its \emph{flip rate} on a finite set of scenarios is the share of asset-scenario pairs for which $c_i(\theta)\ne c_i^0$.
+\end{quote}
+The two definitions are independent. Ranking stability constrains the order of the assets. Classification stability constrains which side of the boundary each asset falls on. A ranking may be fully stable while the flip rate is positive, and the experiments below contain such a case. The \emph{validity region} of a decision is the subset of $\Theta$ on which the relevant stability condition holds, and Exp~4 identifies where the nominal decision fails.

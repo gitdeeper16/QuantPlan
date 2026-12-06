@@ -1,0 +1,39 @@
+{
+  "tau_cert": {
+    "min": 1.0,
+    "max": 1.0,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  "tau_refined": {
+    "min": 1.0,
+    "max": 1.0,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  "exposed_count_cert": {
+    "mean": 7.5575,
+    "min": 0,
+    "max": 10,
+    "total_asset_exposed": 3023
+  },
+  "exposed_count_refined": {
+    "mean": 7.6,
+    "min": 2,
+    "max": 10,
+    "total_asset_exposed": 3040
+  },
+  "classification_disagreement": {
+    "mean": 4.8425,
+    "min": 0,
+    "max": 10,
+    "total_asset_cells": 1937,
+    "rate_of_asset_cells": 0.48425
+  },
+  "nominal_point": {
+    "Z": 11.569637932135887,
+    "X": 3.5972999445339866
+  },
+  "n_assets": 10,
+  "resolution": 20
+}

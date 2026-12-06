@@ -1,0 +1,20 @@
+{
+  "metric": "M_refined",
+  "resolution": 20,
+  "n_assets": 10,
+  "total_cells": 400,
+  "classification_flips_cert": 889,
+  "classification_flips_refined": 1000,
+  "classification_flip_rate_cert": 0.22225,
+  "classification_flip_rate_refined": 0.25,
+  "ranking_changed_cert": 0,
+  "ranking_changed_refined": 0,
+  "ranking_changed_rate_cert": 0.0,
+  "ranking_changed_rate_refined": 0.0,
+  "ranking_differs": 400,
+  "ranking_differs_rate": 1.0,
+  "nominal_point": {
+    "Z": 11.569637932135887,
+    "X": 3.5972999445339866
+  }
+}

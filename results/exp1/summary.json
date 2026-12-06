@@ -1,0 +1,8 @@
+{
+  "metric": "min_margin",
+  "n_assets": 10,
+  "n_exposed": 8,
+  "n_safe": 2,
+  "mean_M_cert": -3.9449015776550054,
+  "mean_M_data": -3.330972746498202
+}

@@ -1,0 +1,18 @@
+{
+  "n_samples": 10000,
+  "mean_tau": 0.75052,
+  "mean_top_k": 0.7585333333333334,
+  "p_ranking_unchanged": 0.0023,
+  "nominal_ranking": [
+    "A10",
+    "A4",
+    "A7",
+    "A9",
+    "A1",
+    "A3",
+    "A5",
+    "A8",
+    "A6",
+    "A2"
+  ]
+}

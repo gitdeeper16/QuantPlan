@@ -1,0 +1,49 @@
+\section{The Six Stability Metrics}\label{sec:metrics}
+No single metric captures the stability of a decision. A ranking can agree with the nominal ranking in its overall order and disagree in its first few places, or the reverse. A decision can keep its order and change which assets are exposed. A decision can be fragile in a way that costs nothing, or robust in a way that costs a great deal. The six metrics below are chosen so that each answers a different question. Let $\pi_0$ be the nominal ranking and $\pi$ a perturbed ranking of $n$ assets, with ranks $r_0(i)$ and $r(i)$.
+
+\subsection{Kendall's $\tau$}
+Kendall's rank correlation (Kendall, 1938) compares two rankings through pairs. A pair $(i,j)$ is concordant if both rankings order the two assets the same way and discordant otherwise. With $C$ concordant and $D$ discordant pairs and no ties,
+\begin{equation}
+\tau(\pi,\pi_0)=\frac{C-D}{n(n-1)/2}=1-\frac{2D}{n(n-1)/2},\label{eq:tau}
+\end{equation}
+with range $[-1,1]$. For $n=10$ there are $45$ pairs and $\tau=(45-2D)/45$, so every attainable value is of the form $k/45$ with $k$ odd, and a value of $0.822$ corresponds to $D=4$ discordant pairs, $0.867$ to $D=3$ and $0.689$ to $D=7$. Computation by sorting takes $O(n\log n)$ time (Knight, 1966).
+
+\emph{Interpretation.} $\tau=1$ means identical order and $\tau=-1$ means reversed order. The framework uses $\tau=0.8$ as the stability threshold. \emph{Limitations.} The statistic weights every pair equally, so a swap between the first and second asset counts the same as a swap between the ninth and tenth, although the first matters far more to a planner. It also contains no information about margins: two rankings with the same $\tau$ can differ greatly in how many assets are exposed.
+
+\subsection{Top-$k$ overlap}
+The top-$k$ overlap measures agreement on the assets that would be migrated first:
+\begin{equation}
+\mathrm{Ov}_k(\pi,\pi_0)=\frac{|\mathrm{top}_k(\pi)\cap\mathrm{top}_k(\pi_0)|}{k},\label{eq:topk}
+\end{equation}
+with range $[0,1]$ (cf.\ Fagin et al., 2003, on comparing top-$k$ lists; Webber et al., 2010, on rank-biased alternatives). \emph{Interpretation.} A value of $1$ means that the same $k$ assets are first. \emph{Limitations.} The measure ignores the order inside the top $k$, and it is blind to everything below position $k$. For $k=3$ and $n=10$ it takes values in $\{0,1/3,2/3,1\}$ for a single comparison, so only averages over many perturbations are informative.
+
+\subsection{Decision flip probability}
+The flip probability concerns a pair of assets. Let $P_{ij}=\Pr[\,a_i\text{ precedes }a_j\,]$ over the perturbations, and define the pairwise instability
+\begin{equation}
+F_{ij}=\min(P_{ij},P_{ji}),\qquad P_{ji}=1-P_{ij}.\label{eq:flip}
+\end{equation}
+\emph{Interpretation.} $F_{ij}\in[0,0.5]$. A value near $0$ means that the preferred order of the pair is stable, and a value near $0.5$ means that the pair is a coin flip. Pairs with large $F_{ij}$ are where a ranking is least reliable. \emph{Limitations.} The measure treats each pair separately and does not account for transitivity: individually stable pairs imply a stable ranking, but individually unstable pairs do not say how many rankings are produced. The estimate has Monte Carlo error that is largest near $0.5$.
+
+\subsection{Expected regret}
+Regret measures the loss from following the nominal decision when the perturbed parameters are the true ones. Let $L(\pi;\theta)$ be a loss, for example the exposure-weighted delay accumulated when assets are migrated in the order $\pi$ under parameters $\theta$. The regret of $\pi_0$ at $\theta$ and the expected regret are
+\begin{equation}
+\rho(\theta)=L(\pi_0;\theta)-\min_{\pi}L(\pi;\theta),\qquad \mathbb{E}[\rho],\label{eq:regret}
+\end{equation}
+with range $[0,\infty)$ (Savage, 1951). \emph{Interpretation.} Regret is zero when the nominal decision is optimal under $\theta$ and grows with the cost of the departure. It is the only metric of the six that depends on a loss function and therefore on the planner's objective. \emph{Limitations.} The value depends on the choice of $L$, which must come from the organisation; it is not determined by the ranking alone. This paper defines the metric as part of the framework. Its empirical evaluation requires an explicit loss and is deferred to a later version.
+
+\subsection{Sensitivity threshold}
+The sensitivity threshold is the value of a parameter at which the decision flips. For a parameter $\lambda$ varied with the others held at nominal values,
+\begin{equation}
+\lambda^*=\inf\{\lambda:\ \tau(\pi(\theta_0[\lambda]),\pi_0)<\tau^*\},\label{eq:thr}
+\end{equation}
+where $\theta_0[\lambda]$ is $\theta_0$ with the chosen parameter set to $\lambda$ and $\tau^*=0.8$ in this paper. \emph{Interpretation.} It tells a planner how far an assumption can move before the decision stops being valid, and it is a number in the units of the parameter. \emph{Limitations.} It is defined along one axis, so it can miss failures that need two parameters to move together, which is the reason Exp~4 uses a two-parameter grid. On a finite grid it is only known to the grid's resolution.
+
+\subsection{Value of information}
+The value of information is the expected gain from learning a parameter before deciding. Write $V(\theta)$ for the value achieved by the best decision when $\theta$ is known and $V_0$ for the value of the best decision under current beliefs. The expected value of perfect information is
+\begin{equation}
+\mathrm{EVPI}=\mathbb{E}_\theta\big[\max_{\pi}V(\pi;\theta)\big]-\max_{\pi}\mathbb{E}_\theta\big[V(\pi;\theta)\big],\label{eq:voi}
+\end{equation}
+which is non-negative (Raiffa \& Schlaifer, 1961; Howard, 1966). Restricted to one parameter it indicates whether collecting data on that parameter is worth the effort, which is the question raised by the split between aleatory and epistemic uncertainty. \emph{Limitations.} It needs the same explicit value function as regret, and it needs a distribution for the parameter, which for epistemic quantities is a prior. The metric is defined here. Its evaluation is deferred to a later version; a figure for it is reserved for that version.
+
+\subsection{How the metrics fit together}
+Kendall's $\tau$ and the top-$k$ overlap summarise how much a ranking moves. The flip probability shows where. The sensitivity threshold shows which parameter moves it. Regret and the value of information translate movement into a cost and into the worth of learning more. The four experiments evaluate $\tau$, the top-$k$ overlap, the flip probability and the sensitivity threshold, and they report classification flips alongside. Together these show that rank-based measures and classification-based measures can lead to different conclusions about the same decision.

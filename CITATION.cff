@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "QuantPlan: Decision Stability and Robustness under Uncertainty in Post-Quantum Cryptographic Migration"
+version: 0.1.0
+doi: 10.5281/zenodo.24856394
+date-released: 2026-12-05
+authors:
+  - family-names: "Baladi"
+    given-names: "Samir"
+    orcid: "https://orcid.org/0009-0003-8903-0029"
+    email: "gitdeeper@gmail.com"
+repository-code: "https://github.com/gitdeeper16/QuantPlan"
+url: "https://quantplan.netlify.app"
+license: MIT

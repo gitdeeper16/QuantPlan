@@ -1,0 +1,113 @@
+\section{Experimental Results}\label{sec:results}
+All numbers in this section are the values computed by the executed pipeline described in Section~\ref{sec:design}. Section~\ref{sec:summary} collects them in a table.
+
+\subsection{Nominal migration assessment (Exp 1)}
+At the nominal point the pipeline evaluated $n_{\text{assets}}=10$ assets, of which $n_{\text{exposed}}=8$ were exposed and $n_{\text{safe}}=2$ were safe. The ranking metric was the minimum margin, $\min(M_{\text{cert}},M_{\text{data}},M_{\text{refined}})$ in the oriented form of Eq.~\eqref{eq:score}. The nominal ordering, from most to least urgent, was
+\begin{center}A10, A4, A7, A9, A1, A3, A5, A8, A6, A2.\end{center}
+Figure~\ref{fig:nominal} shows the classical and refined margins of each asset and the minimum margin used for ranking. The classical margin is negative for six of the ten assets (A10, A4, A7, A9, A1 and A3) and positive for the other four. The ranking metric is the smallest of the three margins. For A4 and A1 the minimum margin lies below both plotted bars, so for them the data margin $\Mdata$, which is not drawn in the figure, is the smallest of the three. The two safe assets are A6 and A2, the last two in the ordering.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig1_nominal.png}
+\caption{Nominal margin comparison. Each asset displays its classical margin $M_{\text{cert}}$ and refined margin $M_{\text{refined}}$. The white marker represents the minimum across all three margins, including the data-confidentiality margin $M_{\text{data}}$, and is the metric used for ranking. The horizontal dashed line is the exposure boundary $M=0$. The ordering is A10, A4, A7, A9, A1, A3, A5, A8, A6, A2.}\label{fig:nominal}
+\end{figure}
+
+\subsection{Parameter sensitivity (Exp 2)}
+Each parameter was varied over 30 values with the others held at nominal values. The results are shown in Figure~\ref{fig:sens}.
+
+For $Z$ over $[5,20]$, Kendall's $\tau$ against the nominal ranking was $0.822$ at every tested value. There was no variation in $\tau$ within the tested range. For $X$ over $[1,10]$, $\tau$ was $0.867$ at every tested value, again with no variation within the tested range. The constant values have a simple reading under Eq.~\eqref{eq:tau}: $0.822=37/45$ corresponds to four discordant pairs out of $45$, and $0.867=39/45$ to three. These statements concern the tested ranges and do not establish that $Z$ and $X$ have no effect on the decision outside them or on quantities other than the ranking, and Section~\ref{sec:classflip} shows that both parameters affect classification.
+
+For $\Tcert$ over $[1,30]$ years, $\tau$ varied from $0.689$ to $0.822$. The sensitivity threshold with respect to $\Tcert$, defined with $\tau^*=0.8$, was $\Tcert=1.0$, the lowest value in the tested range. On the sampled grid, $\tau$ was below the stability threshold of $0.8$ at that value ($0.689=31/45$, seven discordant pairs) and exceeded it again only at a single grid value, $\Tcert=16$, where it reached its maximum of $0.822$. Of the three parameters, only the certificate lifetime moved the ranking.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig2_sensitivity.png}
+\caption{Sensitivity of Kendall's $\tau$ to $Z$ (left), $X$ (middle), and $T_{\text{cert}}$ (right). The dashed green line marks $\tau=0.8$, the stability threshold. $Z$ and $X$ produced no variation in $\tau$ within the tested ranges; $T_{\text{cert}}$ did vary $\tau$ and crossed the threshold at $T_{\text{cert}}=1.0$.}\label{fig:sens}
+\end{figure}
+
+\subsection{Monte Carlo ranking stability (Exp 3)}
+Across $10{,}000$ simulations with correlated draws, the mean Kendall $\tau$ against the nominal ranking was $0.751$ and the mean top-3 overlap was $0.759$. The probability that the ranking was unchanged was $0.0023$ ($0.23\%$), that is, in $23$ of the $10{,}000$ simulations. The nominal ranking was A10, A4, A7, A9, A1, A3, A5, A8, A6, A2.
+
+Two features of these numbers should be read together. A mean $\tau$ of $0.751$ is below the stability threshold of $0.8$, so under joint perturbation the nominal ranking is not $\tau^*$-stable on average in the sense of Section~\ref{sec:problem}. Yet $\tau=0.751$ is far from zero: the perturbed rankings are, on average, similar to the nominal ranking, with most pairs in the same order. The mean top-3 overlap of $0.759$ means that on average more than two of the three assets that would be migrated first remain in that group. The probability of exactly the same ranking is small. The Monte Carlo result is therefore a statement of partial stability: the order is preserved broadly and is rarely preserved exactly.
+
+\subsection{Pairwise ranking instability (Exp 3, derived)}
+The pairwise probability matrix $P_{ij}=P(A_i\text{ precedes }A_j)$ over the $10{,}000$ simulations is shown in Figure~\ref{fig:pairwise}, and the instability $F_{ij}=\min(P_{ij},P_{ji})$ in Figure~\ref{fig:instability}. The maximum pairwise instability was $F=0.454$, between A7 and A9. The pair (A2, A10) showed instability close to $0$.
+
+The matrix has a clear structure. Pairs that are far apart in the nominal ranking have $P_{ij}$ at or close to $0$ or $1$; for example the order of A10 and A2 is near-certain in the sampled simulations. Pairs that are adjacent or close in the nominal ranking have intermediate values. The instability is concentrated near the diagonal of the nominal order: A7 and A9 are the most uncertain pair, and the pairs A1--A3, A3--A5 and A1--A5 are also visibly elevated in Figure~\ref{fig:instability}. The instability of A7 and A9 straddles the top-3 boundary, since A7 is third and A9 fourth in the nominal order, which is consistent with a mean top-3 overlap below $1$. The instability is not confined to the top of the list: A3 and A5, in sixth and seventh place, also show high values. The practical reading is that a planner can regard the order of assets that are far apart in the list as settled, and the order of neighbouring assets as uncertain.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig3_pairwise_P.png}
+\caption{Pairwise ranking probability matrix $P_{ij}=P(A_i \text{ precedes } A_j)$ across 10{,}000 Monte Carlo simulations. Blue indicates that the row asset precedes the column asset; red indicates that the column asset precedes the row asset; white corresponds to 0.5. The diagonal is 0.5 by convention.}\label{fig:pairwise}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig4_instability_F.png}
+\caption{Pairwise ranking instability $F_{ij}=\min(P_{ij},P_{ji})$ across the same simulations. Dark indicates stable preferences; yellow indicates maximum pairwise uncertainty. The maximum value is 0.454 (between A7 and A9). The pair (A2, A10) exhibits instability close to 0.}\label{fig:instability}
+\end{figure}
+
+\subsection{Joint temporal--operational comparative stability (Exp 4)}\label{sec:classflip}
+The grid covers $Z\in[5,20]$ and $X\in[1,10]$ with $20\times20=400$ cells. The nominal reference point is $\bar Z=11.5696$, $\bar X=3.5973$. Results are in Figure~\ref{fig:grid} and in the following list of counts.
+
+\begin{itemize}
+\item Classical model: $\tau=1.000$ in all cells (standard deviation $0$); ranking changed in $0$ of $400$ cells.
+\item Refined model: $\tau=1.000$ in all cells (standard deviation $0$); ranking changed in $0$ of $400$ cells.
+\item The two models' rankings differed in $400$ of $400$ cells ($100\%$).
+\item Classification flips, classical model: $889$ of $4{,}000$ asset-cells ($22.225\%$).
+\item Classification flips, refined model: $1{,}000$ of $4{,}000$ asset-cells ($25.0\%$).
+\item Classification disagreement between the models: $1{,}937$ of $4{,}000$ asset-cells ($48.425\%$).
+\end{itemize}
+
+Five observations follow, and each is a statement about the tested grid.
+
+\begin{enumerate}
+\item \textbf{Ranking is invariant within each model.} $\tau=1.000$ in all cells, for both the classical and the refined model.
+\item \textbf{The two models produce different rankings.} The classical and refined rankings differ in $400$ of $400$ cells.
+\item \textbf{Classification is not invariant within either model.} $22.2\%$ of asset-cells flip in the classical model and $25.0\%$ in the refined model.
+\item \textbf{Classification disagreement between models is large.} The models classify differently in $48.4\%$ of asset-cells ($1{,}937$ of $4{,}000$).
+\item \textbf{The direction of classification change depends on the model.} In the classical model $533$ flips are from exposed to safe and $356$ from safe to exposed; in the refined model the corresponding counts are $780$ and $220$. In both models flips from exposed to safe are more frequent, and the imbalance is larger in the refined model.
+\end{enumerate}
+
+Panel~C2 of Figure~\ref{fig:grid} has the exposed count constant along the $X$ axis in every row. This follows from Eq.~\eqref{eq:mref}, which contains no $X$ term; the classical count in Panel~C1 varies along both axes. The disagreement count in Panel~D equals the absolute difference of the two exposed counts in most cells, and exceeds it in the remainder, where the two models classify different assets as exposed even though the counts happen to be closer.
+
+\paragraph{Ranking invariance and Monte Carlo stability are complementary.} The value $\tau=1.000$ in Exp~4 measures ranking invariance across the $(Z,X)$ grid. The value $\tau=0.751$ in Exp~3 measures ranking stability under Monte Carlo sampling. These are complementary and not contradictory. The grid varies two scenario parameters that are common to all assets and shifts every margin by a term that is common to all assets, which is a change that need not reorder assets. The Monte Carlo draws also vary asset-level parameters, with correlation, and these can reorder assets. The same decision can therefore be invariant on one set of perturbations and only partly stable on another.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig5_joint_map.png}
+\caption{Joint temporal--operational stability map. Panel A: classical Kendall's $\tau$ across the $(Z,X)$ grid; value is 1.000 in every cell. Panel B: refined Kendall's $\tau$ across the same grid; value is 1.000 in every cell. Panel C1: exposed count per cell under the classical model (mean 7.56 of 10). Panel C2: exposed count per cell under the refined model (mean 7.60 of 10). Panel D: classification disagreement per cell (mean 4.84 of 10); across all cells and assets, the disagreement rate is 48.4\% (1{,}937 of 4{,}000 asset-cells).}\label{fig:grid}
+\end{figure*}
+
+\subsection{Summary of results}\label{sec:summary}
+Table~\ref{tab:summary} lists every reported value.
+
+\begin{table*}[t]
+\centering\small
+\caption{Summary of experimental results. All values are those computed by the executed pipeline.}\label{tab:summary}
+\begin{tabular}{@{}p{0.2\textwidth}p{0.38\textwidth}p{0.34\textwidth}@{}}
+\toprule
+Experiment & Quantity & Value\\
+\midrule
+Exp 1 (nominal) & Assets; exposed; safe & 10; 8; 2\\
+ & Nominal ordering & A10, A4, A7, A9, A1, A3, A5, A8, A6, A2\\
+ & Ranking metric & minimum margin, $\min(M_{\text{cert}},M_{\text{data}},M_{\text{refined}})$ (oriented)\\
+\midrule
+Exp 2 (parameter, 30 values each) & $\tau$ over $Z\in[5,20]$ & $0.822$ (constant)\\
+ & $\tau$ over $X\in[1,10]$ & $0.867$ (constant)\\
+ & $\tau$ over $T_{\text{cert}}\in[1,30]$ & from $0.689$ to $0.822$; threshold at $T_{\text{cert}}=1.0$\\
+\midrule
+Exp 3 (Monte Carlo, 10{,}000) & Mean Kendall $\tau$ & $0.751$\\
+ & Mean top-3 overlap & $0.759$\\
+ & $P$(ranking unchanged) & $0.0023$ ($0.23\%$)\\
+ & Maximum pairwise instability $F$ & $0.454$ (A7, A9)\\
+ & Instability of (A2, A10) & close to $0$\\
+\midrule
+Exp 4 ($20\times20=400$ cells) & Classical $\tau$ & $1.000$ in all cells (std $0$)\\
+ & Refined $\tau$ & $1.000$ in all cells (std $0$)\\
+ & Ranking changed, classical; refined & $0$ of $400$; $0$ of $400$ cells\\
+ & Rankings differ between models & $400$ of $400$ cells ($100\%$)\\
+ & Classification flips, classical & $889$ of $4{,}000$ ($22.225\%$)\\
+ & Classification flips, refined & $1{,}000$ of $4{,}000$ ($25.0\%$)\\
+ & Classification disagreement (models) & $1{,}937$ of $4{,}000$ ($48.425\%$)\\
+ & Flips, classical (exposed$\to$safe vs safe$\to$exposed) & $533$ vs $356$\\
+ & Flip direction, refined & $780$ vs $220$\\
+ & Nominal reference point & $\bar Z=11.5696$, $\bar X=3.5973$\\
+\bottomrule
+\end{tabular}
+\end{table*}
