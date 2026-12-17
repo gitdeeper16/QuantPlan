@@ -1,0 +1,30 @@
+# QuantPlan - Migration Decision Stability under Joint Temporal and Operational Uncertainty
+# https://quantplan.netlify.app
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://quantplan.netlify.app/sitemap.xml
+
+# Block build artifacts
+Disallow: /_archive/
+Disallow: /dist/
+Disallow: /tests/
+
+# Block drafts and archives
+Disallow: /docs/drafts/
+Disallow: /data/
+
+# Crawl-delay for large data files
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /

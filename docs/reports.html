@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2c">
+  <meta name="description" content="QuantPlan v0.1.0 verification record and parameter sensitivity results for post-quantum migration decision stability.">
+  <title>Reports — Verification & Sensitivity | QuantPlan</title>
+  <style>
+    :root{--ink:#122033;--muted:#5d6b7d;--paper:#f6f8fb;--white:#fff;--navy:#101b2c;--navy2:#17263a;--line:#dfe6ee;--teal:#35d0bd;--teal-dark:#078e83;--coral:#ff795f;--blue:#668ff0;--gold:#f4c96b;--shadow:0 20px 55px rgba(25,43,66,.09);--radius:20px;--max:1160px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:86px}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{width:min(var(--max),calc(100% - 48px));margin:0 auto}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(16,27,44,.95);color:#f5f8fc;border-bottom:1px solid rgba(255,255,255,.09);backdrop-filter:blur(14px)}.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-size:1.12rem;font-weight:760;letter-spacing:-.04em}.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:var(--teal);color:var(--navy)}.brand-mark svg{width:21px;height:21px}.nav-links{display:flex;align-items:center;gap:28px}.nav-links a{color:#c4ceda;text-decoration:none;font-size:.88rem}.nav-links a:hover{color:var(--teal)}.nav-cta{border:1px solid rgba(53,208,189,.58);border-radius:999px;padding:9px 16px;color:var(--teal)!important}
+    .hero{position:relative;overflow:hidden;padding:74px 0 62px;background:var(--navy);color:#f4f7fb}.hero:after{content:"";position:absolute;width:600px;height:600px;right:-175px;top:-365px;border-radius:50%;background:radial-gradient(circle,rgba(53,208,189,.19),transparent 68%);pointer-events:none}.hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;align-items:end;gap:40px}.eyebrow,.kicker{margin:0 0 10px;color:var(--teal);text-transform:uppercase;font-size:.7rem;font-weight:780;letter-spacing:.16em}.hero h1{max-width:790px;margin:12px 0 17px;font-size:clamp(2.8rem,6.2vw,5.1rem);line-height:1;letter-spacing:-.075em}.hero-copy{max-width:720px;margin:0;color:#b8c5d4;font-size:1.03rem}.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}.hero-tags span{padding:6px 10px;border:1px solid rgba(255,255,255,.13);border-radius:999px;color:#c4d0de;font-size:.72rem}.hero-stat{min-width:185px;padding:20px;border:1px solid rgba(255,255,255,.12);border-radius:17px;background:rgba(255,255,255,.045)}.hero-stat strong{display:block;color:var(--teal);font-size:2.7rem;line-height:1;letter-spacing:-.07em}.hero-stat span{display:block;margin-top:8px;color:#aebdce;font-size:.78rem}
+    .report-nav{background:#fff;border-bottom:1px solid var(--line)}.report-nav-inner{display:flex;align-items:center;gap:10px;overflow-x:auto;padding:15px 0;scrollbar-width:thin}.report-nav a{flex:0 0 auto;padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:#506075;text-decoration:none;font-size:.74rem;font-weight:650}.report-nav a:hover{border-color:#9be2d8;color:var(--teal-dark)}
+    section{padding:75px 0}.section-head{margin-bottom:30px}.section-head .kicker{color:var(--teal-dark)}h2{margin:0;font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.06em}.section-intro{max-width:780px;margin:14px 0 0;color:var(--muted);font-size:.96rem}.subhead{margin:32px 0 14px;font-size:1.15rem;letter-spacing:-.035em}.dark-section{background:var(--navy);color:#f4f7fb}.dark-section .kicker{color:var(--teal)}.dark-section .section-intro{color:#afbdcd}
+    .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.summary-card{padding:20px;border:1px solid var(--line);border-radius:16px;background:#fff}.summary-card .metric{display:block;color:var(--teal-dark);font-size:2rem;font-weight:780;line-height:1.05;letter-spacing:-.06em}.summary-card .label{display:block;margin-top:8px;color:#647286;font-size:.76rem}.summary-card.dark{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.12)}.summary-card.dark .metric{color:var(--teal)}.summary-card.dark .label{color:#aab8c9}
+    .callout{display:flex;gap:14px;align-items:flex-start;margin-top:18px;padding:17px 19px;border-radius:14px;background:#eaf8f5;color:#466b68;font-size:.82rem}.callout strong{color:#176c63}.callout.warning{background:#fff3ed;color:#77584e}.callout.warning strong{color:#a75540}.callout-mark{flex:0 0 25px;width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:rgba(7,142,131,.12);color:var(--teal-dark);font-size:.8rem;font-weight:800}.warning .callout-mark{background:rgba(255,121,95,.14);color:#c1644d}
+    .verification-layout{display:grid;grid-template-columns:.84fr 1.16fr;gap:28px;align-items:start}.verification-panel{padding:25px;border-radius:var(--radius);background:var(--navy);color:#eaf0f7}.verification-panel h3{margin:0 0 9px;font-size:1.12rem}.verification-panel p{margin:0;color:#aebccd;font-size:.84rem}.test-total{display:flex;align-items:flex-end;gap:12px;margin:24px 0 18px}.test-total strong{color:var(--teal);font-size:3.8rem;line-height:.9;letter-spacing:-.08em}.test-total span{max-width:120px;color:#aebccd;font-size:.78rem;line-height:1.35}.test-list{display:grid;gap:10px}.test-row{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;font-size:.77rem;color:#c1ccda}.test-row b{color:#fff;font-variant-numeric:tabular-nums}.mini-track{grid-column:1/-1;height:5px;margin-top:-6px;border-radius:9px;background:rgba(255,255,255,.11);overflow:hidden}.mini-track i{display:block;height:100%;border-radius:inherit;background:var(--teal)}.test-caption{display:flex;justify-content:space-between;margin-top:16px;color:#8495aa;font-size:.67rem}.verification-table{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:13px 15px;border-bottom:1px solid #e9eef3;vertical-align:top}th{background:#f3f6f9;color:#748398;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em}td{color:#58677b;font-size:.79rem}td:first-child{color:var(--ink);font-weight:680}tr:last-child td{border-bottom:0}.pass{color:var(--teal-dark);font-weight:760;white-space:nowrap}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76em}
+    .decision-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}.decision{padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:15px;background:rgba(255,255,255,.045)}.decision small{color:var(--teal);font:750 .67rem ui-monospace,monospace;letter-spacing:.08em}.decision h3{margin:14px 0 8px;font-size:.88rem;line-height:1.3}.decision p{margin:0;color:#a9b8c8;font-size:.73rem;line-height:1.55}.metric-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.metric-list span{padding:4px 6px;border-radius:5px;background:rgba(255,255,255,.07);color:#bac8d6;font-size:.61rem}
+    .sensitivity{background:#f0f4f7}.sensitivity-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.sensitivity-card{padding:22px;border:1px solid var(--line);border-radius:17px;background:#fff}.sensitivity-card header{display:flex;justify-content:space-between;align-items:center;gap:12px}.sensitivity-card h3{margin:0;font-size:1rem}.range-tag{padding:5px 8px;border-radius:7px;background:#f0f4f8;color:#718095;font: .68rem ui-monospace,monospace}.flat-result{display:flex;align-items:center;gap:11px;margin:20px 0 10px}.flat-result strong{color:var(--teal-dark);font-size:1.8rem;letter-spacing:-.06em}.flat-result span{color:#728197;font-size:.73rem}.axis{position:relative;height:28px;margin:12px 0 7px}.axis-line{position:absolute;left:0;right:0;top:12px;height:3px;border-radius:6px;background:#dbe5ea}.axis-line:after{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:6px;background:linear-gradient(90deg,#77d8c6,#35bda9)}.axis-stops{display:flex;justify-content:space-between;position:relative;color:#8a98a8;font-size:.62rem}.sensitivity-card p{margin:10px 0 0;color:var(--muted);font-size:.77rem}.sensitivity-card.change .flat-result strong{color:#e2765e}.range-value{margin:19px 0 7px;color:#df745d;font-size:1.65rem;font-weight:770;letter-spacing:-.05em}.threshold-marker{position:relative;height:34px;margin-top:13px;border-radius:8px;background:linear-gradient(90deg,#fff0eb 0 44%,#e2f6f2 44% 100%);overflow:hidden}.threshold-marker:before{content:"";position:absolute;left:44%;top:0;bottom:0;width:2px;background:var(--coral)}.threshold-marker span{position:absolute;left:calc(44% + 7px);top:7px;color:#8c6259;font-size:.65rem;font-weight:700}
+    .grid-section{background:#fff}.grid-overview{display:grid;grid-template-columns:1fr 1fr;gap:21px}.chart-card{padding:22px;border:1px solid var(--line);border-radius:17px;background:#fff}.chart-card h3{margin:0 0 6px;font-size:1rem}.chart-card p{margin:0;color:var(--muted);font-size:.77rem}.chart-card svg{display:block;width:100%;height:auto;margin-top:14px}.matrix-note{margin:15px 0 0;padding:12px 14px;border-radius:10px;background:#f2f6f8;color:#657488;font-size:.74rem}.comparison-table{margin-top:20px;overflow:auto;border:1px solid var(--line);border-radius:16px}.comparison-table td:first-child{min-width:260px}.number{font-variant-numeric:tabular-nums;font-weight:730;color:var(--ink)}
+    .mc-section{background:var(--navy);color:#f4f7fb}.mc-section .kicker{color:var(--teal)}.mc-section .section-intro{color:#adbbcb}.mc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.mc-card{min-height:165px;padding:22px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.05)}.mc-card span{display:block;color:#99aabe;font-size:.72rem}.mc-card strong{display:block;margin:15px 0 7px;color:var(--teal);font-size:2rem;line-height:1;letter-spacing:-.06em}.mc-card small{color:#adbac9;font-size:.72rem}.mc-method{margin-top:19px;padding:17px 19px;border:1px solid rgba(255,255,255,.12);border-radius:13px;color:#aebccd;font-size:.79rem}.mc-method strong{color:#e9f0f7}
+    .interpretation{display:grid;grid-template-columns:1fr 1fr;gap:16px}.interpret-card{padding:23px;border:1px solid var(--line);border-radius:17px;background:#fff}.interpret-card h3{margin:0 0 10px;font-size:1rem}.interpret-card p{margin:0;color:var(--muted);font-size:.81rem}.interpret-card .accent{color:var(--teal-dark);font-weight:750}.caveat-section{padding:0 0 75px;background:#fff}.caveat{padding:24px;border:1px solid #f1d5c9;border-radius:17px;background:#fff8f4}.caveat h3{margin:0 0 10px;color:#864b3e;font-size:1rem}.caveat ul{margin:0;padding-left:19px;color:#7c655f;font-size:.8rem}.caveat li+li{margin-top:6px}
+    .citation{padding:30px 0;background:#e9f0f4}.citation-box{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 25px;border:1px solid #d7e1e9;border-radius:17px;background:#fff}.citation-box p{margin:0;color:#536278;font-size:.8rem}.citation-box .label{margin-bottom:5px;color:var(--teal-dark);font-size:.67rem;font-weight:780;letter-spacing:.14em;text-transform:uppercase}.citation-box a{color:var(--teal-dark);font-size:.76rem;font-weight:720;text-decoration:none}.citation-box a:hover{text-decoration:underline}
+    footer{padding:52px 0 23px;background:var(--navy);color:#c8d2df}.footer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:45px;padding-bottom:37px}.footer-col h4{margin:0 0 15px;color:#fff;font-size:.85rem}.footer-col ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}.footer-col a{color:#9eafc2;font-size:.8rem;text-decoration:none}.footer-col a:hover{color:var(--teal)}.copyright{margin:0;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);color:#8192a7;font-size:.74rem}
+    @media(max-width:960px){.decision-grid{grid-template-columns:repeat(3,1fr)}.verification-layout{grid-template-columns:1fr 1fr}.summary-grid,.mc-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:720px){.wrap{width:min(100% - 34px,var(--max))}.nav{min-height:66px}.nav-links{gap:14px}.nav-links a:not(.nav-cta){display:none}.hero{padding:57px 0 45px}.hero-inner{grid-template-columns:1fr;gap:24px}.hero-stat{display:flex;align-items:center;gap:15px}.hero-stat strong{font-size:2.3rem}.hero-stat span{margin:0}.verification-layout,.grid-overview,.interpretation{grid-template-columns:1fr}.sensitivity-cards{grid-template-columns:1fr}.decision-grid{grid-template-columns:repeat(2,1fr)}.decision:last-child{grid-column:span 2}section{padding:60px 0}.caveat-section{padding:0 0 60px}.citation-box{align-items:flex-start;flex-direction:column}}
+    @media(max-width:480px){.wrap{width:calc(100% - 28px)}.summary-grid,.mc-grid{grid-template-columns:1fr 1fr;gap:9px}.summary-card{padding:15px}.summary-card .metric{font-size:1.65rem}.decision-grid{gap:9px}.decision{padding:15px}.decision h3{font-size:.82rem}.footer-grid{grid-template-columns:1fr 1fr;gap:23px}.footer-col:last-child{grid-column:span 2}th,td{padding:11px 10px;font-size:.72rem}.hero-tags{gap:6px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+    /* QuantPlan dark visual system, aligned with dashboard.html. */
+    :root{--ink:#f4f7fb;--muted:#adbbcb;--paper:#101b2c;--white:#17263a;--navy:#101b2c;--navy-2:#17263a;--line:rgba(255,255,255,.12);--teal-dark:#35d0bd;--shadow:0 12px 30px rgba(0,0,0,.14)}
+    body{color:var(--ink);background:radial-gradient(ellipse at 78% 4%,rgba(53,208,189,.13),transparent 35%),linear-gradient(155deg,#101b2c 0%,#132438 56%,#101b2c 100%);background-attachment:fixed}
+    .topbar{background:rgba(16,27,44,.96)}
+    footer{background:#0d1929}
+
+    .report-nav{background:rgba(23,38,58,.78);border-bottom-color:rgba(255,255,255,.10)}
+    .report-nav a{border-color:rgba(255,255,255,.14);color:#c4d0de}.report-nav a:hover{border-color:var(--teal);color:var(--teal)}
+    .sensitivity,.citation{background:rgba(255,255,255,.025)}.grid-section{background:rgba(255,255,255,.018)}.caveat-section{background:transparent}
+    .summary-card:not(.dark),.sensitivity-card,.chart-card,.interpret-card,.citation-box,.verification-table,.comparison-table{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border-color:rgba(255,255,255,.10);box-shadow:0 12px 30px rgba(0,0,0,.14)}
+    .summary-card .label,.flat-result span,.axis-stops,.range-tag,.chart-card p,.interpret-card p{color:#aab9c9}
+    .callout{background:rgba(53,208,189,.08);color:#bfd4d2}.callout strong{color:var(--teal)}.callout-mark{background:rgba(53,208,189,.15);color:var(--teal)}
+    .callout.warning{background:rgba(255,121,95,.09);color:#e0c7c0}.callout.warning strong,.warning .callout-mark{color:#ff9b87}.warning .callout-mark{background:rgba(255,121,95,.16)}
+    .verification-panel{background:linear-gradient(145deg,#17263a,#132438);border:1px solid rgba(255,255,255,.10)}
+    .verification-table,.comparison-table{overflow:auto}table{background:transparent}th,td{border-bottom-color:rgba(255,255,255,.10)}th{background:rgba(255,255,255,.055);color:#b8c5d4}td{color:#c4d0de}td:first-child{color:#f4f7fb}
+    .pass{color:var(--teal)}.range-tag{background:rgba(255,255,255,.07)}
+    .axis-line{background:rgba(255,255,255,.13)}.axis-line:after{background:linear-gradient(90deg,#668ff0,#35d0bd)}
+    .threshold-marker{background:linear-gradient(90deg,rgba(255,121,95,.16) 0 44%,rgba(53,208,189,.12) 44% 100%)}.threshold-marker span{color:#ffd1c7}
+    .number,.interpret-card .accent{color:#f4f7fb}
+    .caveat{border-color:rgba(255,121,95,.25);background:rgba(255,121,95,.07)}.caveat h3{color:#ff9b87}.caveat ul{color:#d7c4c0}
+    .citation-box p{color:#c4d0de}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="QuantPlan home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.2 3.1L20 6.8M15.8 6.8H20v4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="17.5" r="1.3" fill="currentColor"/></svg></span><span>QuantPlan</span></a>
+      <nav class="nav-links" aria-label="Primary navigation"><a href="index.html">Home</a><a href="documentation.html">Documentation</a><a href="dashboard.html">Dashboard</a><a class="nav-cta" href="#report-summary">Report overview <span aria-hidden="true">↓</span></a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="report-summary">
+      <div class="wrap hero-inner">
+        <div>
+          <p class="eyebrow">QuantPlan · Technical report · v0.1.0</p>
+          <h1>Verification &amp; sensitivity results</h1>
+          <p class="hero-copy">An auditable summary of the reported software test suite, model checks, parameter sweeps, Monte Carlo experiment, and comparative stability grid.</p>
+          <div class="hero-tags"><span>Deterministic seed · 20261205</span><span>10 synthetic assets</span><span>4 experiments executed</span><span>5 publication figures</span></div>
+        </div>
+        <div class="hero-stat"><strong>107 / 107</strong><span>automated tests passed<br>as reported for v0.1.0</span></div>
+      </div>
+    </section>
+
+    <div class="report-nav"><nav class="wrap report-nav-inner" aria-label="Report sections"><a href="#verification">Verification record</a><a href="#model">Model decisions</a><a href="#parameter-sensitivity">Parameter sensitivity</a><a href="#joint-grid">Comparative grid</a><a href="#monte-carlo">Monte Carlo</a><a href="#limits">Scope &amp; limits</a></nav></div>
+
+    <section id="verification">
+      <div class="wrap">
+        <div class="section-head"><p class="kicker">01 · Verification record</p><h2>What was checked in v0.1.0?</h2><p class="section-intro">The available release record reports a passing automated test suite, reproducible experiment scripts, and explicit model decisions. The table below preserves the stated test breakdown.</p></div>
+        <div class="verification-layout">
+          <aside class="verification-panel">
+            <h3>Automated test suite</h3><p>Reported test coverage by module from the repository README.</p>
+            <div class="test-total"><strong>107</strong><span>tests passed<br>107 reported</span></div>
+            <div class="test-list">
+              <div class="test-row"><span>Uncertainty model</span><b>26</b><div class="mini-track"><i style="width:89.7%"></i></div></div>
+              <div class="test-row"><span>Stability metrics</span><b>29</b><div class="mini-track"><i style="width:100%"></i></div></div>
+              <div class="test-row"><span>Margins &amp; ranking</span><b>23</b><div class="mini-track"><i style="width:79.3%"></i></div></div>
+              <div class="test-row"><span>Monte Carlo engine</span><b>16</b><div class="mini-track"><i style="width:55.2%"></i></div></div>
+              <div class="test-row"><span>Experiments</span><b>13</b><div class="mini-track"><i style="width:44.8%"></i></div></div>
+            </div>
+            <div class="test-caption"><span>Module test counts</span><span>Sum = 107</span></div>
+          </aside>
+          <div>
+            <div class="verification-table">
+              <table>
+                <thead><tr><th scope="col">Verification item</th><th scope="col">Reported status</th></tr></thead>
+                <tbody>
+                  <tr><td>Problem formulation</td><td><span class="pass">Complete</span></td></tr>
+                  <tr><td>Mathematical model</td><td><span class="pass">Complete</span></td></tr>
+                  <tr><td>Uncertainty model<br><span class="mono">aleatory / epistemic</span></td><td><span class="pass">Complete</span></td></tr>
+                  <tr><td>Six stability metrics</td><td><span class="pass">Defined</span></td></tr>
+                  <tr><td>Experiments 1–4</td><td><span class="pass">Executed</span></td></tr>
+                  <tr><td>Sensitivity boundaries<br><span class="mono">EXP4-SB-01</span></td><td><span class="pass">Executed</span></td></tr>
+                  <tr><td>Figures 1–5</td><td><span class="pass">Generated</span></td></tr>
+                  <tr><td>Deterministic scripts</td><td><span class="pass">Fixed seed · 20261205</span></td></tr>
+                  <tr><td>Live TLS certificate validation</td><td>Deferred to v0.2.0</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout warning"><span class="callout-mark">!</span><span><strong>Verification terminology:</strong> the supplied release record documents automated tests and analytical checks. It does not provide a theorem-by-theorem proof, a proof assistant artifact, or a machine-checked formal verification certificate. This page therefore reports the documented verification evidence without claiming those stronger forms of proof.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark-section" id="model">
+      <div class="wrap">
+        <div class="section-head"><p class="kicker">02 · Formal model specification</p><h2>Five decisions define the analysis.</h2><p class="section-intro">These are the framework choices stated in the release documentation. They make the model inspectable; they should not be confused with a claim that every mathematical property has been machine-proved.</p></div>
+        <div class="decision-grid">
+          <article class="decision"><small>CHOICE 01</small><h3>Unified notation</h3><p>Use a shared set of temporal inputs and distinguish the margin formulations.</p><div class="metric-list"><span>T_cert</span><span>Y_data</span><span>X</span><span>Z</span><span>M_cert</span><span>M_refined</span></div></article>
+          <article class="decision"><small>CHOICE 02</small><h3>Refined identity margin</h3><p>Include the client trust horizon in the refined identity condition.</p><div class="metric-list"><span>min(client trust, T_cert) − Z</span></div></article>
+          <article class="decision"><small>CHOICE 03</small><h3>Separate uncertainty types</h3><p>Distinguish inherent randomness from incomplete knowledge.</p><div class="metric-list"><span>Aleatory</span><span>Epistemic</span></div></article>
+          <article class="decision"><small>CHOICE 04</small><h3>Six stability metrics</h3><p>Measure ranking agreement, priority flips, regret, sensitivity, and information value.</p><div class="metric-list"><span>Kendall τ</span><span>Top-k</span><span>Flip probability</span><span>Regret</span><span>Threshold</span><span>VoI</span></div></article>
+          <article class="decision"><small>CHOICE 05</small><h3>Four experiment designs</h3><p>Test baseline, one-at-a-time sensitivity, joint uncertainty, and model comparison.</p><div class="metric-list"><span>Nominal</span><span>Parameter</span><span>Joint</span><span>Grid</span></div></article>
+        </div>
+        <h3 class="subhead">Experiment execution record</h3>
+        <div class="verification-table">
+          <table>
+            <thead><tr><th scope="col">Experiment</th><th scope="col">Design</th><th scope="col">Scale</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <tr><td>Exp 1 · Nominal</td><td>Margins and baseline ranking</td><td>10 assets</td><td><span class="pass">Executed</span></td></tr>
+              <tr><td>Exp 2 · Parameter</td><td>Sensitivity to Z, X, and T_cert</td><td>30 values per parameter</td><td><span class="pass">Executed</span></td></tr>
+              <tr><td>Exp 3 · Joint</td><td>Monte Carlo under joint uncertainty</td><td>10,000 simulations</td><td><span class="pass">Executed</span></td></tr>
+              <tr><td>Exp 4 · Comparative grid</td><td>Classical vs. refined formulation</td><td>20 × 20 = 400 cells</td><td><span class="pass">Executed</span></td></tr>
+              <tr><td>EXP4-SB-01</td><td>Per-asset sensitivity boundaries</td><td>10 assets × 2 models</td><td><span class="pass">Executed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sensitivity" id="parameter-sensitivity">
+      <div class="wrap">
+        <div class="section-head"><p class="kicker">03 · One-parameter sensitivity</p><h2>Not every input moved the ranking equally.</h2><p class="section-intro">Experiment 2 swept 30 values per parameter. These cards report the ranges and summary outcomes stated in the release documentation; they do not reconstruct unprovided point-by-point data.</p></div>
+        <div class="sensitivity-cards">
+          <article class="sensitivity-card">
+            <header><h3>Threat horizon · Z</h3><span class="range-tag">5–20 years</span></header>
+            <div class="flat-result"><strong>τ = 0.822</strong><span>No variation reported<br>across the tested range</span></div>
+            <div class="axis" aria-label="No reported Kendall tau variation across Z from 5 to 20 years"><div class="axis-line"></div><div class="axis-stops"><span>Z = 5</span><span>30 tested values</span><span>Z = 20</span></div></div>
+            <p>Within this sweep, changing Z did not change the reported Kendall ranking statistic.</p>
+          </article>
+          <article class="sensitivity-card">
+            <header><h3>Adversary capability horizon · X</h3><span class="range-tag">1–10 years</span></header>
+            <div class="flat-result"><strong>τ = 0.867</strong><span>No variation reported<br>across the tested range</span></div>
+            <div class="axis" aria-label="No reported Kendall tau variation across X from 1 to 10 years"><div class="axis-line"></div><div class="axis-stops"><span>X = 1</span><span>30 tested values</span><span>X = 10</span></div></div>
+            <p>Within this sweep, changing X did not change the reported Kendall ranking statistic.</p>
+          </article>
+          <article class="sensitivity-card change">
+            <header><h3>Certificate horizon · T_cert</h3><span class="range-tag">30 tested values</span></header>
+            <div class="range-value">τ: 0.689 → 0.822</div>
+            <div class="threshold-marker" aria-label="Reported threshold at T certificate equals one year"><span>Reported threshold at T_cert = 1.0</span></div>
+            <p>Unlike the Z and X sweeps, the reported ranking statistic varied with T_cert and crossed the stated stability threshold.</p>
+          </article>
+        </div>
+        <div class="callout"><span class="callout-mark">i</span><span><strong>Interpretation:</strong> “No variation in τ” is a result for this synthetic asset set and the specified sweep ranges. It is not evidence that rankings are generally insensitive to Z or X in real deployments.</span></div>
+      </div>
+    </section>
+
+    <section class="grid-section" id="joint-grid">
+      <div class="wrap">
+        <div class="section-head"><p class="kicker">04 · Joint temporal–operational analysis</p><h2>Ranking invariance did not mean model agreement.</h2><p class="section-intro">Experiment 4 compares the classical and refined formulations over a 20 × 20 grid of Z and X. The release reports two distinct findings: each model’s ranking was invariant over its own grid, while the models disagreed with each other.</p></div>
+        <div class="grid-overview">
+          <article class="chart-card"><h3>Within-model ranking invariance</h3><p>Kendall’s τ across all 400 cells for each formulation.</p>
+            <svg viewBox="0 0 520 205" role="img" aria-label="Both classical and refined models had Kendall tau 1.000 across all 400 grid cells">
+              <rect x="1" y="1" width="518" height="203" rx="13" fill="#f7fafc"/>
+              <text x="18" y="28" fill="#718095" font-size="11" font-family="system-ui">KENDALL’S τ · GRID CELLS</text>
+              <text x="19" y="75" fill="#24364b" font-size="13" font-weight="700" font-family="system-ui">Classical</text><rect x="120" y="55" width="335" height="28" rx="9" fill="#dff4ef"/><text x="137" y="74" fill="#078e83" font-size="13" font-weight="750" font-family="system-ui">1.000 · all 400 cells</text>
+              <text x="19" y="127" fill="#24364b" font-size="13" font-weight="700" font-family="system-ui">Refined</text><rect x="120" y="107" width="335" height="28" rx="9" fill="#e5edff"/><text x="137" y="126" fill="#5878d4" font-size="13" font-weight="750" font-family="system-ui">1.000 · all 400 cells</text>
+              <text x="19" y="171" fill="#8a98a8" font-size="10" font-family="system-ui">Invariant within each model over the evaluated grid.</text>
+            </svg>
+            <div class="matrix-note">This does not imply that the classical and refined models produce the same ranking or classification.</div>
+          </article>
+          <article class="chart-card"><h3>Classification disagreement</h3><p>Share of asset-cells classified differently between formulations.</p>
+            <svg viewBox="0 0 520 205" role="img" aria-label="Classification disagreement was 1937 of 4000 asset-cells, 48.4 percent">
+              <rect x="1" y="1" width="518" height="203" rx="13" fill="#f7fafc"/>
+              <text x="20" y="31" fill="#718095" font-size="11" font-family="system-ui">ASSET-CELLS THAT DISAGREE</text>
+              <text x="20" y="91" fill="#e2745c" font-size="43" font-weight="760" font-family="system-ui">48.4%</text>
+              <text x="193" y="86" fill="#24364b" font-size="15" font-weight="700" font-family="system-ui">1,937 / 4,000</text>
+              <text x="193" y="108" fill="#718095" font-size="11" font-family="system-ui">asset-cells across the full grid</text>
+              <rect x="20" y="132" width="475" height="18" rx="9" fill="#e8edf2"/><rect x="20" y="132" width="230" height="18" rx="9" fill="#ff9279"/>
+              <text x="20" y="174" fill="#8a98a8" font-size="10" font-family="system-ui">Classical flips: 889 / 4,000 · Refined flips: 1,000 / 4,000</text>
+            </svg>
+            <div class="matrix-note">Classification instability differs from rank instability; both should be reported separately.</div>
+          </article>
+        </div>
+        <div class="comparison-table">
+          <table>
+            <thead><tr><th scope="col">Grid result</th><th scope="col">Classical</th><th scope="col">Refined</th><th scope="col">Comparison</th></tr></thead>
+            <tbody>
+              <tr><td>Grid dimensions</td><td>20 × 20</td><td>20 × 20</td><td><span class="number">400 cells</span></td></tr>
+              <tr><td>Within-model Kendall τ</td><td class="number">1.000</td><td class="number">1.000</td><td>Invariant in every tested cell</td></tr>
+              <tr><td>Classification flips</td><td class="number">889 / 4,000 · 22.2%</td><td class="number">1,000 / 4,000 · 25.0%</td><td>Different flip counts</td></tr>
+              <tr><td>Mean exposed assets per cell</td><td class="number">7.56 / 10</td><td class="number">7.60 / 10</td><td>Similar means in this grid</td></tr>
+              <tr><td>Cross-model ranking disagreement</td><td colspan="2">Reported in every grid cell</td><td class="number">400 / 400</td></tr>
+              <tr><td>Cross-model classification disagreement</td><td colspan="2">1,937 asset-cells</td><td class="number">48.4%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><span class="callout-mark">i</span><span><strong>Reading the result:</strong> τ = 1.000 describes ranking invariance within each formulation as grid parameters vary. The reported 400/400 disagreement compares the formulations with each other. These are different comparisons, not contradictory statements.</span></div>
+      </div>
+    </section>
+
+    <section class="mc-section" id="monte-carlo">
+      <div class="wrap">
+        <div class="section-head"><p class="kicker">05 · Joint uncertainty</p><h2>Monte Carlo results show substantial rank movement.</h2><p class="section-intro">Experiment 3 uses 10,000 simulations across ten synthetic assets. The reported outcomes include overall rank agreement and pairwise instability.</p></div>
+        <div class="mc-grid">
+          <article class="mc-card"><span>Mean Kendall’s τ</span><strong>0.751</strong><small>Across simulated rankings</small></article>
+          <article class="mc-card"><span>Mean top-3 overlap</span><strong>0.759</strong><small>Overlap with the reference top three</small></article>
+          <article class="mc-card"><span>Full ranking unchanged</span><strong>0.23%</strong><small>P(ranking unchanged) = 0.0023</small></article>
+          <article class="mc-card"><span>Maximum pairwise instability</span><strong>0.454</strong><small>Between assets A7 and A9</small></article>
+        </div>
+        <div class="mc-method"><strong>Simulation protocol:</strong> 10,000 Monte Carlo draws with correlated parameter samples generated using a Gaussian copula. The README reports A2/A10 pairwise instability as close to zero. Pairwise probabilities and instability are analytical summaries derived from the simulation, not separate live measurements.</div>
+      </div>
+    </section>
+
+    <section id="interpretation">
+      <div class="wrap">
+        <div class="section-head"><p class="kicker">06 · Interpretation</p><h2>What the results support—and what they do not.</h2></div>
+        <div class="interpretation">
+          <article class="interpret-card"><h3>Supported by the reported experiments</h3><p>For the synthetic assets and tested ranges, the results distinguish ranking stability from classification stability. They show that parameter choice and margin formulation can affect exposure classifications, even when within-model grid rankings are invariant.</p></article>
+          <article class="interpret-card"><h3>Not established by this release</h3><p>The experiments do not establish the same behavior for live certificates, production PKI, other asset populations, or parameter distributions not tested. The sensitivity findings are conditional on the stated synthetic data and modelling choices.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="caveat-section" id="limits">
+      <div class="wrap">
+        <div class="caveat">
+          <h3>Release scope and deferred work</h3>
+          <ul>
+            <li>Ten synthetic assets were generated with a fixed seed; they are not a live certificate sample.</li>
+            <li>No network-level measurement or replication on other hardware is reported in v0.1.0.</li>
+            <li>Live TLS certificate validation is deferred to v0.2.0.</li>
+            <li>Figure 6 (Value of Information) and Figure 7 (Tranco Top 200 validation) are deferred to v0.2.0.</li>
+            <li>The parameter Z is swept as an input; the study does not forecast a CRQC date.</li>
+            <li>The automated tests support implementation checks; the supplied README does not document machine-checked theorem proofs.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="citation" id="citation">
+      <div class="wrap citation-box">
+        <div><p class="label">Source &amp; citation</p><p>Baladi, S. (2026). <em>QuantPlan: Migration Decision Stability under Joint Temporal and Operational Uncertainty</em> (Version 0.1.0). Zenodo.</p></div>
+        <a href="https://doi.org/10.5281/zenodo.24856394" target="_blank" rel="noopener">10.5281/zenodo.24856394 ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="documentation.html">Documentation</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="reports.html">Reports</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Repositories</h4>
+          <ul>
+            <li><a href="https://github.com/gitdeeper16/QuantPlan">GitHub</a></li>
+            <li><a href="https://gitlab.com/gitdeeper16/QuantPlan">GitLab</a></li>
+            <li><a href="https://gitea.com/gitdeeper16/QuantPlan">Gitea</a></li>
+            <li><a href="https://codeberg.org/gitdeeper16/QuantPlan">Codeberg</a></li>
+            <li><a href="https://bitbucket.org/gitdeeper16/QuantPlan">Bitbucket</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="https://pypi.org/project/quantplan/">PyPI Package</a></li>
+            <li><a href="https://doi.org/10.5281/zenodo.24856394">Zenodo DOI</a></li>
+            <li><a href="https://doi.org/10.6084/m9.figshare.35233930">Figshare DOI</a></li>
+            <li><a href="https://doi.org/10.17605/OSF.IO/NMFH3">OSF Preregistration</a></li>
+            <li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="copyright">© 2026 QuantPlan | Samir Baladi | CC-BY-4.0</p>
+    </div>
+  </footer>
+</body>
+</html>

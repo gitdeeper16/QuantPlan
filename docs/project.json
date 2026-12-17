@@ -1,0 +1,56 @@
+{
+  "name": "QuantPlan",
+  "full_name": "QuantPlan: Migration Decision Stability under Joint Temporal and Operational Uncertainty",
+  "version": "0.1.0",
+  "date": "2026-12-06",
+  "author": "Samir Baladi",
+  "affiliation": "Ronin Institute / Rite of Renaissance",
+  "orcid": "0009-0003-8903-0029",
+  "email": "gitdeeper@gmail.com",
+  "website": "https://quantplan.netlify.app",
+  "github": "https://github.com/gitdeeper16/QuantPlan",
+  "gitlab": "https://gitlab.com/gitdeeper16/QuantPlan",
+  "gitea": "https://gitea.com/gitdeeper16/QuantPlan",
+  "codeberg": "https://codeberg.org/gitdeeper16/QuantPlan",
+  "bitbucket": "https://bitbucket.org/gitdeeper16/QuantPlan",
+  "doi": "10.5281/zenodo.24856394",
+  "osf": "10.17605/OSF.IO/NMFH3",
+  "figshare": "10.6084/m9.figshare.35233930",
+  "pypi": "https://pypi.org/project/quantplan/",
+  "license": "MIT (code) + CC BY 4.0 (documentation and paper)",
+  "status": "Complete — 107 tests passing",
+  "central_question": "To what extent do migration decisions remain valid and stable when assumptions (X, Z, cost, dependencies) change?",
+  "core_contribution": "Migration Decision Stability under Joint Temporal and Operational Uncertainty",
+  "modules": 6,
+  "figures": 5,
+  "experiments": 4,
+  "decisions": 5,
+  "metrics": 6,
+  "tests": {
+    "total": 107,
+    "passing": 107,
+    "files": 5
+  },
+  "series": {
+    "position": 3,
+    "previous": [
+      {
+        "name": "QuantGuard",
+        "version": "0.2.0",
+        "doi": "10.5281/zenodo.24766430",
+        "focus": "cost of migration"
+      },
+      {
+        "name": "ChronoCert",
+        "version": "0.1.0",
+        "doi": "10.5281/zenodo.24852108",
+        "focus": "timing of migration"
+      }
+    ],
+    "next": {
+      "name": "TrustGuard",
+      "status": "planned",
+      "focus": "continuous verification"
+    }
+  }
+}

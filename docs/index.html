@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2c">
+  <meta name="description" content="QuantPlan studies whether post-quantum migration decisions remain stable when temporal and operational assumptions change.">
+  <title>QuantPlan — Does your migration order survive change?</title>
+  <style>
+    :root {
+      --ink: #122033;
+      --muted: #5d6b7d;
+      --paper: #f6f8fb;
+      --white: #fff;
+      --navy: #101b2c;
+      --navy-2: #17263a;
+      --line: #dfe6ee;
+      --teal: #35d0bd;
+      --teal-dark: #078e83;
+      --coral: #ff795f;
+      --blue: #668ff0;
+      --gold: #f4c96b;
+      --shadow: 0 22px 60px rgba(25, 43, 66, .10);
+      --radius: 22px;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(16, 27, 44, .94); color: #f5f8fc;
+      border-bottom: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(14px);
+    }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-size: 1.12rem; font-weight: 760; letter-spacing: -.04em; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: var(--teal); color: var(--navy); }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { color: #c4ceda; text-decoration: none; font-size: .88rem; transition: color .2s ease; }
+    .nav-links a:hover { color: var(--teal); }
+    .nav-cta { border: 1px solid rgba(53,208,189,.58); border-radius: 999px; padding: 9px 16px; color: var(--teal) !important; }
+
+    .hero { position: relative; overflow: hidden; background: var(--navy); color: #f4f7fb; padding: 92px 0 82px; }
+    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; filter: blur(1px); }
+    .hero::before { width: 520px; height: 520px; right: -120px; top: -245px; background: radial-gradient(circle, rgba(53,208,189,.17), transparent 68%); }
+    .hero::after { width: 460px; height: 460px; left: 28%; bottom: -390px; background: radial-gradient(circle, rgba(102,143,240,.14), transparent 68%); }
+    .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.03fr .97fr; align-items: center; gap: 66px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--teal); text-transform: uppercase; letter-spacing: .14em; font-size: .72rem; font-weight: 760; }
+    .eyebrow::before { content: ""; width: 21px; height: 1px; background: currentColor; }
+    h1 { max-width: 660px; margin: 19px 0 20px; font-size: clamp(3rem, 6.1vw, 5.6rem); line-height: .99; letter-spacing: -.075em; font-weight: 770; }
+    h1 em { color: var(--teal); font-style: normal; }
+    .hero-copy { max-width: 590px; margin: 0; color: #b8c5d4; font-size: 1.1rem; line-height: 1.75; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 31px; }
+    .button { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 48px; padding: 0 19px; border-radius: 999px; text-decoration: none; font-size: .91rem; font-weight: 720; transition: transform .2s ease, background .2s ease; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--teal); color: #102036; }
+    .button-primary:hover { background: #61e1d1; }
+    .button-quiet { border: 1px solid rgba(255,255,255,.2); color: #e8edf4; }
+    .button-quiet:hover { background: rgba(255,255,255,.07); }
+    .hero-meta { display: flex; align-items: center; gap: 13px; margin-top: 35px; color: #8291a3; font-size: .78rem; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(244,201,107,.13); }
+    .hero-sep { width: 3px; height: 3px; border-radius: 50%; background: #607087; }
+
+    .hero-visual { min-height: 405px; display: grid; place-items: center; position: relative; }
+    .orbit { width: min(100%, 440px); aspect-ratio: 1; position: relative; display: grid; place-items: center; }
+    .orbit-ring { position: absolute; border: 1px solid rgba(184,197,212,.13); border-radius: 50%; }
+    .orbit-ring.one { inset: 5%; }
+    .orbit-ring.two { inset: 16%; border-style: dashed; border-color: rgba(53,208,189,.24); }
+    .orbit-ring.three { inset: 29%; border-color: rgba(102,143,240,.26); }
+    .orbit-core { position: relative; z-index: 2; width: 142px; height: 142px; display: grid; place-content: center; text-align: center; border-radius: 50%; background: linear-gradient(145deg,#1d3448,#15243a); border: 1px solid rgba(53,208,189,.42); box-shadow: 0 0 55px rgba(53,208,189,.14), inset 0 0 30px rgba(53,208,189,.06); }
+    .orbit-core strong { color: var(--teal); font-size: 1.23rem; letter-spacing: -.04em; }
+    .orbit-core span { color: #97a8bb; font-size: .69rem; text-transform: uppercase; letter-spacing: .1em; }
+    .orbit-tag { position: absolute; z-index: 3; display: flex; gap: 10px; align-items: center; min-width: 155px; padding: 11px 14px; border: 1px solid rgba(213,225,239,.13); border-radius: 13px; background: rgba(23,38,58,.93); box-shadow: 0 12px 26px rgba(0,0,0,.18); }
+    .orbit-tag b { display: block; color: #f0f4f8; font-size: .78rem; line-height: 1.25; }
+    .orbit-tag small { display: block; margin-top: 2px; color: #8fa0b4; font-size: .66rem; }
+    .tag-icon { flex: 0 0 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; font-size: .76rem; font-weight: 800; }
+    .tag-cost { left: 0; top: 19%; }.tag-cost .tag-icon { background: rgba(102,143,240,.17); color: #8dadff; }
+    .tag-time { right: 0; top: 23%; }.tag-time .tag-icon { background: rgba(255,121,95,.16); color: #ff9c88; }
+    .tag-stability { left: 8%; bottom: 15%; }.tag-stability .tag-icon { background: rgba(53,208,189,.16); color: var(--teal); }
+    .tag-uncertainty { right: 2%; bottom: 13%; }.tag-uncertainty .tag-icon { background: rgba(244,201,107,.15); color: var(--gold); }
+    .orbit-caption { position: absolute; bottom: -9px; color: #708197; font-size: .69rem; letter-spacing: .1em; text-transform: uppercase; }
+
+    .trust-strip { background: var(--white); border-bottom: 1px solid var(--line); }
+    .trust-inner { min-height: 78px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .trust-note { color: var(--muted); font-size: .82rem; }
+    .trust-items { display: flex; flex-wrap: wrap; gap: 9px; }
+    .trust-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; color: #45546a; font-size: .73rem; font-weight: 650; }
+    .trust-pill::before { content: ""; width: 6px; height: 6px; background: var(--teal-dark); border-radius: 50%; }
+
+    section { padding: 92px 0; }
+    .section-kicker { margin: 0 0 10px; color: var(--teal-dark); text-transform: uppercase; font-size: .71rem; font-weight: 780; letter-spacing: .16em; }
+    .section-title { max-width: 760px; margin: 0; font-size: clamp(2.1rem, 4vw, 3.25rem); line-height: 1.1; letter-spacing: -.06em; }
+    .section-intro { max-width: 690px; margin: 17px 0 0; color: var(--muted); font-size: 1rem; }
+    .section-head { margin-bottom: 38px; }
+    .series-section { background: #fff; }
+    .series-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .series-card { position: relative; min-height: 250px; padding: 27px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+    .series-card.current { border-color: rgba(7,142,131,.35); background: linear-gradient(150deg,#f2fffc,#fff 70%); box-shadow: 0 15px 42px rgba(8,128,118,.08); }
+    .series-card::after { content: ""; position: absolute; width: 130px; height: 130px; border-radius: 50%; right: -58px; bottom: -71px; border: 1px solid rgba(18,32,51,.07); box-shadow: 0 0 0 16px rgba(18,32,51,.02), 0 0 0 32px rgba(18,32,51,.015); }
+    .series-number { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #edf1f6; color: #68788e; font-weight: 800; font-size: .77rem; }
+    .current .series-number { background: #d8f8f1; color: var(--teal-dark); }
+    .series-card h3 { margin: 22px 0 8px; font-size: 1.35rem; letter-spacing: -.04em; }
+    .series-card p { max-width: 310px; margin: 0; color: var(--muted); font-size: .89rem; }
+    .series-label { margin-top: 22px; display: inline-flex; align-items: center; gap: 8px; color: #526176; font-size: .76rem; font-weight: 750; }
+    .series-label span { color: var(--teal-dark); }
+    .independent-note { display: flex; gap: 13px; align-items: flex-start; padding: 18px 20px; margin-top: 19px; border-radius: 15px; background: #f2f5f8; color: #5f6d7f; font-size: .84rem; }
+    .independent-note strong { color: var(--ink); white-space: nowrap; }
+
+    .question-section { background: var(--navy); color: #f5f7fb; }
+    .question-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: 75px; align-items: center; }
+    .question-section .section-kicker { color: var(--teal); }
+    .question-section .section-intro { color: #adbbcb; }
+    .quote-card { position: relative; padding: 36px; border-radius: var(--radius); background: linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.11); }
+    .quote-mark { position: absolute; right: 28px; top: 8px; color: rgba(53,208,189,.33); font-family: Georgia,serif; font-size: 5rem; line-height: 1; }
+    .research-question { position: relative; z-index: 1; margin: 0; max-width: 620px; font-size: clamp(1.55rem, 3vw, 2.45rem); line-height: 1.28; letter-spacing: -.045em; }
+    .question-vars { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .question-vars span { padding: 5px 10px; border: 1px solid rgba(255,255,255,.15); border-radius: 7px; color: #b9c8d9; font: .78rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .decisions-section { background: var(--paper); }
+    .decision-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+    .decision-card { min-height: 230px; padding: 21px 18px; border: 1px solid var(--line); border-radius: 17px; background: var(--white); }
+    .decision-index { color: #9ba8b8; font: 750 .71rem ui-monospace, monospace; }
+    .decision-card h3 { margin: 22px 0 10px; font-size: .98rem; line-height: 1.3; letter-spacing: -.025em; }
+    .decision-card p { margin: 0; color: var(--muted); font-size: .79rem; line-height: 1.62; }
+    .formula { display: block; margin-top: 12px; padding: 9px 10px; border-radius: 9px; background: #f0f5f8; color: #287b76; font: .67rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+
+    .results-section { background: #fff; }
+    .results-layout { display: grid; grid-template-columns: .72fr 1.28fr; align-items: start; gap: 56px; }
+    .result-aside { position: sticky; top: 108px; padding: 28px; border-radius: var(--radius); color: #eaf0f7; background: var(--navy); }
+    .result-aside .big-number { display: block; margin: 17px 0 4px; color: var(--teal); font-size: 4.3rem; font-weight: 780; line-height: 1; letter-spacing: -.08em; }
+    .result-aside h3 { margin: 0; font-size: 1rem; }
+    .result-aside p { margin: 10px 0 0; color: #aab8c9; font-size: .83rem; }
+    .sample-note { margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); color: #96a6b9; font-size: .75rem; }
+    .results-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 17px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; background: #fff; }
+    th, td { padding: 15px 17px; border-bottom: 1px solid #e9eef3; vertical-align: top; }
+    th { background: #f4f7fa; color: #758398; font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; }
+    td { color: #526176; font-size: .83rem; }
+    td:first-child { width: 39%; color: var(--ink); font-weight: 680; }
+    tr:last-child td { border-bottom: 0; }
+    .table-highlight { color: var(--teal-dark); font-weight: 780; }
+    .result-footnote { margin: 12px 0 0; color: #77869a; font-size: .74rem; }
+
+    .figures-section { background: #f1f5f8; }
+    .figure-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 17px; }
+    .figure-card { grid-column: span 2; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(21,41,65,.035); }
+    .figure-card:nth-child(4), .figure-card:nth-child(5) { grid-column: span 3; }
+    .figure-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 19px 5px; }
+    .figure-num { color: var(--teal-dark); font: 760 .69rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+    .figure-head h3 { margin: 5px 0 0; font-size: .97rem; line-height: 1.35; letter-spacing: -.025em; }
+    .figure-art { min-height: 185px; padding: 14px 18px 5px; display: grid; place-items: center; }
+    .figure-art img { display: block; width: 100%; max-height: 285px; object-fit: contain; border-radius: 9px; }
+    .figure-summary { width: 100%; }
+    .figure-summary[hidden] { display: none; }
+    .figure-summary svg { width: 100%; height: auto; display: block; }
+    .figure-caption { min-height: 57px; margin: 0; padding: 8px 19px 17px; color: #718095; font-size: .73rem; }
+    .figures-note { margin-top: 17px; color: #718095; font-size: .76rem; }
+
+    .method-section { background: #fff; }
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+    .method-card { padding: 26px; border: 1px solid var(--line); border-radius: 18px; }
+    .method-card h3 { margin: 0 0 14px; font-size: 1.05rem; }
+    .method-card p { margin: 0; color: var(--muted); font-size: .86rem; }
+    .method-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
+    .method-chips span { padding: 6px 9px; border-radius: 8px; background: #f0f4f8; color: #53647a; font-size: .7rem; font-weight: 650; }
+    .scope-callout { margin-top: 18px; padding: 20px 22px; border-left: 3px solid var(--coral); border-radius: 0 13px 13px 0; background: #fff6f3; color: #795a53; font-size: .83rem; }
+    .scope-callout strong { color: #633f36; }
+
+    .citation-section { padding: 74px 0; background: #e9f0f4; }
+    .citation-box { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; padding: 29px 32px; border: 1px solid #d7e1e9; border-radius: 20px; background: #fff; }
+    .citation-label { margin: 0 0 8px; color: var(--teal-dark); font-size: .69rem; font-weight: 760; letter-spacing: .14em; text-transform: uppercase; }
+    .citation-text { margin: 0; color: #4d5c70; font-size: .87rem; }
+    .citation-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+    .citation-links a { color: var(--teal-dark); font-size: .75rem; font-weight: 700; text-decoration: none; }
+    .citation-links a:hover { text-decoration: underline; }
+    .citation-doi { flex: 0 0 auto; padding: 11px 14px; border: 1px solid #c9d7e2; border-radius: 11px; color: #44566c; font: .77rem ui-monospace, SFMono-Regular, Menlo, monospace; text-decoration: none; }
+    .citation-doi:hover { border-color: var(--teal-dark); color: var(--teal-dark); }
+
+    footer { padding: 56px 0 24px; background: var(--navy); color: #c8d2df; }
+    .footer-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 45px; padding-bottom: 40px; }
+    .footer-col h4 { margin: 0 0 16px; color: #fff; font-size: .86rem; letter-spacing: .01em; }
+    .footer-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .footer-col a { color: #9eafc2; font-size: .81rem; text-decoration: none; transition: color .2s ease; }
+    .footer-col a:hover { color: var(--teal); }
+    .copyright { margin: 0; padding-top: 21px; border-top: 1px solid rgba(255,255,255,.12); color: #8192a7; font-size: .75rem; }
+    .copyright::first-letter { color: #aab8c9; }
+
+    @media (max-width: 980px) {
+      .hero-inner { grid-template-columns: 1fr .82fr; gap: 28px; }
+      .hero-visual { min-height: 350px; }
+      .orbit-tag { min-width: 136px; padding: 9px 10px; }
+      .decision-grid { grid-template-columns: repeat(3,1fr); }
+      .results-layout { gap: 28px; }
+      .question-layout { gap: 35px; }
+    }
+    @media (max-width: 720px) {
+      .wrap { width: min(100% - 34px, var(--max)); }
+      .nav { min-height: 66px; }
+      .nav-links { gap: 14px; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .hero { padding: 68px 0 54px; }
+      .hero-inner { grid-template-columns: 1fr; }
+      h1 { max-width: 590px; font-size: clamp(3.2rem, 14vw, 5.2rem); }
+      .hero-visual { min-height: 340px; margin-top: 4px; }
+      .orbit { width: min(100%, 390px); }
+      .trust-inner { align-items: flex-start; flex-direction: column; padding: 18px 0; gap: 12px; }
+      section { padding: 68px 0; }
+      .series-grid { grid-template-columns: 1fr; }
+      .series-card { min-height: 0; }
+      .question-layout, .results-layout, .method-grid { grid-template-columns: 1fr; }
+      .question-layout { gap: 28px; }
+      .result-aside { position: static; }
+      .decision-grid { grid-template-columns: repeat(2,1fr); }
+      .decision-card:last-child { grid-column: span 2; }
+      .figure-grid { grid-template-columns: 1fr; }
+      .figure-card, .figure-card:nth-child(4), .figure-card:nth-child(5) { grid-column: auto; }
+      .figure-art { min-height: 160px; }
+      .citation-box { grid-template-columns: 1fr; padding: 24px; }
+      .citation-doi { justify-self: start; }
+      .footer-grid { gap: 25px; }
+    }
+    @media (max-width: 480px) {
+      .wrap { width: calc(100% - 28px); }
+      .hero-meta { flex-wrap: wrap; }
+      .hero-visual { min-height: 295px; }
+      .orbit-tag { min-width: 125px; }
+      .tag-cost { left: -6px; }.tag-time { right: -6px; }
+      .tag-stability { left: 0; bottom: 10%; }.tag-uncertainty { right: -7px; bottom: 9%; }
+      .orbit-core { width: 122px; height: 122px; }
+      .orbit-caption { bottom: -1px; font-size: .6rem; }
+      .decision-grid { gap: 9px; }
+      .decision-card { padding: 17px 14px; }
+      .decision-card h3 { font-size: .9rem; }
+      .quote-card { padding: 25px 21px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-col:last-child { grid-column: span 2; }
+      th, td { padding: 12px 11px; font-size: .76rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+
+    /* QuantPlan dark visual system, aligned with dashboard.html. */
+    :root{--ink:#f4f7fb;--muted:#adbbcb;--paper:#101b2c;--white:#17263a;--navy:#101b2c;--navy-2:#17263a;--line:rgba(255,255,255,.12);--teal-dark:#35d0bd;--shadow:0 12px 30px rgba(0,0,0,.14)}
+    body{color:var(--ink);background:radial-gradient(ellipse at 78% 4%,rgba(53,208,189,.13),transparent 35%),linear-gradient(155deg,#101b2c 0%,#132438 56%,#101b2c 100%);background-attachment:fixed}
+    .topbar{background:rgba(16,27,44,.96)}
+    footer{background:#0d1929}
+
+    .trust-strip,.series-section,.results-section,.figures-section,.method-section,.citation-section{background:rgba(255,255,255,.018)}
+    .decisions-section{background:rgba(255,255,255,.025)}
+    .series-card,.decision-card,.figure-card,.method-card,.citation-box{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.025));border-color:rgba(255,255,255,.10);box-shadow:0 12px 30px rgba(0,0,0,.14)}
+    .series-card.current{background:linear-gradient(145deg,rgba(53,208,189,.13),rgba(255,255,255,.025));border-color:rgba(53,208,189,.34)}
+    .series-number{background:rgba(255,255,255,.08);color:#b8c5d4}
+    .current .series-number{background:rgba(53,208,189,.16);color:var(--teal)}
+    .series-label,.trust-pill{color:#c4d0de}.trust-pill{border-color:rgba(255,255,255,.13)}
+    .independent-note,.formula,.method-chips span{background:rgba(255,255,255,.055);color:#c4d0de}
+    .formula{color:#9de8dc}.independent-note strong{color:#f4f7fb}
+    .results-table-wrap{border-color:rgba(255,255,255,.12)}
+    table{background:transparent}th,td{border-bottom-color:rgba(255,255,255,.10)}
+    th{background:rgba(255,255,255,.055);color:#b8c5d4}td{color:#c4d0de}td:first-child{color:#f4f7fb}
+    .result-aside{background:linear-gradient(145deg,#17263a,#132438);border:1px solid rgba(255,255,255,.10)}
+    .sample-note,.result-footnote,.figure-caption,.figures-note{color:#aab9c9}
+    .figure-card{overflow:hidden}.figure-art img{background:#fff}
+    .scope-callout{background:rgba(255,121,95,.09);color:#e0c7c0}.scope-callout strong{color:#ff9b87}
+    .citation-box{border-color:rgba(255,255,255,.12)}.citation-text{color:#c4d0de}.citation-doi{border-color:rgba(255,255,255,.18);color:#d4deea}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="QuantPlan home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.1 12l3.2 3.1L20 6.8M15.8 6.8H20v4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="17.5" r="1.3" fill="currentColor"/></svg>
+        </span>
+        <span>QuantPlan</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="documentation.html">Documentation</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="reports.html">Reports</a>
+        <a class="nav-cta" href="#paper">Read the paper <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-inner">
+        <div>
+          <div class="eyebrow">Post-quantum migration research</div>
+          <h1>Does your migration order <em>survive change?</em></h1>
+          <p class="hero-copy">QuantPlan studies whether post-quantum migration decisions remain stable when the assumptions behind them shift—across time, cost, and operational uncertainty.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#central-question">Explore the research <span aria-hidden="true">↓</span></a>
+            <a class="button button-quiet" href="https://doi.org/10.5281/zenodo.24856394" target="_blank" rel="noopener">View the paper <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-meta"><span class="status-dot" aria-hidden="true"></span><span>Research draft · v0.1.0</span><span class="hero-sep" aria-hidden="true"></span><span>107 automated tests passed</span></div>
+        </div>
+        <div class="hero-visual" aria-label="Research dimensions: migration cost, timing, stability, and uncertainty">
+          <div class="orbit">
+            <div class="orbit-ring one"></div><div class="orbit-ring two"></div><div class="orbit-ring three"></div>
+            <div class="orbit-core"><strong>QuantPlan</strong><span>Decision stability</span></div>
+            <div class="orbit-tag tag-cost"><span class="tag-icon">01</span><span><b>Migration cost</b><small>QuantGuard</small></span></div>
+            <div class="orbit-tag tag-time"><span class="tag-icon">02</span><span><b>Migration timing</b><small>ChronoCert</small></span></div>
+            <div class="orbit-tag tag-stability"><span class="tag-icon">03</span><span><b>Decision stability</b><small>QuantPlan</small></span></div>
+            <div class="orbit-tag tag-uncertainty"><span class="tag-icon">↗</span><span><b>Joint uncertainty</b><small>Temporal + operational</small></span></div>
+            <div class="orbit-caption">A research series in three questions</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-strip">
+      <div class="wrap trust-inner">
+        <div class="trust-note">An independent research framework for migration decision stability.</div>
+        <div class="trust-items"><span class="trust-pill">Open research</span><span class="trust-pill">Reproducible experiments</span><span class="trust-pill">Preregistered study</span><span class="trust-pill">Python 3.10+</span></div>
+      </div>
+    </div>
+
+    <section class="series-section" id="overview">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">The research series</p>
+          <h2 class="section-title">Three papers. Three distinct questions.</h2>
+          <p class="section-intro">QuantPlan is the third paper in a post-quantum migration research series. Each study has its own question and contribution; together, they examine cost, timing, and decision stability.</p>
+        </div>
+        <div class="series-grid">
+          <article class="series-card">
+            <span class="series-number">01</span>
+            <h3>QuantGuard</h3>
+            <p>Measures the cost of migration: CPU, wire size, latency, QUIC, 0-RTT, and hybrid security.</p>
+            <div class="series-label"><span>Cost</span> · v0.2.0 <span aria-hidden="true">↗</span></div>
+            <a href="https://doi.org/10.5281/zenodo.24766430" aria-label="Read QuantGuard on Zenodo" target="_blank" rel="noopener" style="position:absolute;inset:0;opacity:0"></a>
+          </article>
+          <article class="series-card">
+            <span class="series-number">02</span>
+            <h3>ChronoCert</h3>
+            <p>Studies migration timing through certificate and data horizons, Mosca margins, and risk classification.</p>
+            <div class="series-label"><span>Timing</span> · v0.1.0 <span aria-hidden="true">↗</span></div>
+            <a href="https://doi.org/10.5281/zenodo.24852108" aria-label="Read ChronoCert on Zenodo" target="_blank" rel="noopener" style="position:absolute;inset:0;opacity:0"></a>
+          </article>
+          <article class="series-card current">
+            <span class="series-number">03</span>
+            <h3>QuantPlan</h3>
+            <p>Tests whether migration decisions remain stable as temporal and operational assumptions change.</p>
+            <div class="series-label"><span>Stability</span> · v0.1.0 <span aria-hidden="true">↗</span></div>
+            <a href="https://doi.org/10.5281/zenodo.24856394" aria-label="Read QuantPlan on Zenodo" target="_blank" rel="noopener" style="position:absolute;inset:0;opacity:0"></a>
+          </article>
+        </div>
+        <div class="independent-note"><strong>Independent, not layered.</strong><span>Each paper stands on its own and cross-references the others by DOI. QuantPlan does not propose a new scheduling algorithm; it proposes a formal framework for testing whether a migration decision survives perturbation.</span></div>
+      </div>
+    </section>
+
+    <section class="question-section" id="central-question">
+      <div class="wrap question-layout">
+        <div>
+          <p class="section-kicker">The central question</p>
+          <h2 class="section-title">A recommendation is only useful if we know when it stops holding.</h2>
+          <p class="section-intro">Migration priorities depend on assumptions. QuantPlan examines how their validity changes when those assumptions move—individually and jointly.</p>
+        </div>
+        <div class="quote-card">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <p class="research-question">To what extent do migration decisions remain valid and stable when assumptions change?</p>
+          <div class="question-vars"><span>X</span><span>Z</span><span>cost</span><span>dependencies</span><span>uncertainty</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="decisions-section" id="decisions">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Framework design</p>
+          <h2 class="section-title">Five foundational decisions.</h2>
+          <p class="section-intro">The framework makes its modelling choices explicit, so the experiment and its limits can be inspected and reproduced.</p>
+        </div>
+        <div class="decision-grid">
+          <article class="decision-card"><span class="decision-index">DECISION 01</span><h3>Unified symbols</h3><p>Shared temporal variables and explicit margin definitions keep the comparison legible.</p><code class="formula">T_cert · Y_data · X · Z<br>M_cert · M_refined</code></article>
+          <article class="decision-card"><span class="decision-index">DECISION 02</span><h3>Refined identity condition</h3><p>The refined margin captures continuity of client trust in the certificate identity.</p><code class="formula">M_refined = min(client_trust_horizon, T_cert) − Z</code></article>
+          <article class="decision-card"><span class="decision-index">DECISION 03</span><h3>Two kinds of uncertainty</h3><p>Natural randomness is kept separate from uncertainty caused by incomplete knowledge.</p><code class="formula">Aleatory ≠ Epistemic</code></article>
+          <article class="decision-card"><span class="decision-index">DECISION 04</span><h3>Six stability metrics</h3><p>Rank agreement, priority changes, regret, thresholds, and information value are considered.</p><code class="formula">Kendall τ · Top-k · Flip probability<br>Expected regret · Sensitivity · VoI</code></article>
+          <article class="decision-card"><span class="decision-index">DECISION 05</span><h3>Four experiments</h3><p>From a nominal baseline to parameter sweeps, joint uncertainty, and model comparison.</p><code class="formula">Nominal · Parameter · Joint<br>Comparative grid</code></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-section" id="results">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Selected findings · v0.1.0</p>
+          <h2 class="section-title">Stable rankings can still hide unstable decisions.</h2>
+          <p class="section-intro">The results distinguish ranking stability from classification stability—and show why the margin formulation matters.</p>
+        </div>
+        <div class="results-layout">
+          <aside class="result-aside">
+            <p class="section-kicker" style="color:var(--teal);margin:0">A key distinction</p>
+            <span class="big-number">48.4%</span>
+            <h3>Classification disagreement</h3>
+            <p>1,937 of 4,000 asset-cells disagree between the classical and refined formulations across the comparative grid.</p>
+            <div class="sample-note">Synthetic study · 10 assets · 400 parameter-grid cells</div>
+          </aside>
+          <div>
+            <div class="results-table-wrap">
+              <table>
+                <thead><tr><th scope="col">Finding</th><th scope="col">Observed result</th></tr></thead>
+                <tbody>
+                  <tr><td>Nominal migration order</td><td>A10 → A4 → A7 → A9 → A1 → A3 → A5 → A8 → A6 → A2</td></tr>
+                  <tr><td>Assets exposed at nominal point</td><td><span class="table-highlight">8 of 10</span></td></tr>
+                  <tr><td>Kendall’s τ across Z ∈ [5, 20]</td><td>No variation · τ = 0.822</td></tr>
+                  <tr><td>Kendall’s τ across X ∈ [1, 10]</td><td>No variation · τ = 0.867</td></tr>
+                  <tr><td>τ across T_cert sweep</td><td>0.689 → 0.822 · threshold at T_cert = 1.0</td></tr>
+                  <tr><td>Monte Carlo mean top-3 overlap</td><td>0.759 across 10,000 simulations</td></tr>
+                  <tr><td>Probability ranking is unchanged</td><td><span class="table-highlight">0.23%</span> · P = 0.0023</td></tr>
+                  <tr><td>Within-model ranking invariance</td><td>τ = 1.000 across all 400 grid cells</td></tr>
+                  <tr><td>Classical vs. refined classification</td><td>22.2% vs. 25.0% flips · 48.4% disagreement</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="result-footnote">Results are from the published v0.1.0 synthetic experiments; they are not real-world certificate validation or production-readiness claims.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="figures-section" id="figures">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">The five figures</p>
+          <h2 class="section-title">Inspect the evidence behind the results.</h2>
+          <p class="section-intro">The five PNG figures load from the site’s assets/ folder. If a figure file is unavailable, the inline summaries below show only values stated in the README.</p>
+        </div>
+        <div class="figure-grid">
+          <article class="figure-card">
+            <div class="figure-head"><div><span class="figure-num">Figure 01</span><h3>Nominal margin comparison</h3></div></div>
+            <div class="figure-art">
+              <img src="assets/Figure_01_QuantPlan_Nominal_Decision.png" alt="Original Figure 1: nominal classical and refined margin comparison for ten assets" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <div class="figure-summary" hidden>
+                <svg viewBox="0 0 460 175" role="img" aria-label="Nominal asset order and exposure count stated in the README">
+                  <rect x="1" y="1" width="458" height="173" rx="14" fill="#f7fafc"/>
+                  <text x="22" y="30" fill="#718095" font-size="11" font-family="system-ui">NOMINAL ORDER · ASSETS A1–A10</text>
+                  <g font-family="system-ui" font-size="12" font-weight="700" text-anchor="middle">
+                    <g fill="#e5f8f3" stroke="#a7e8d8"><rect x="20" y="52" width="35" height="34" rx="8"/><rect x="61" y="52" width="35" height="34" rx="8"/><rect x="102" y="52" width="35" height="34" rx="8"/><rect x="143" y="52" width="35" height="34" rx="8"/><rect x="184" y="52" width="35" height="34" rx="8"/><rect x="225" y="52" width="35" height="34" rx="8"/><rect x="266" y="52" width="35" height="34" rx="8"/><rect x="307" y="52" width="35" height="34" rx="8"/><rect x="348" y="52" width="35" height="34" rx="8"/><rect x="389" y="52" width="35" height="34" rx="8"/></g>
+                    <g fill="#167f71"><text x="37" y="74">A10</text><text x="78" y="74">A4</text><text x="119" y="74">A7</text><text x="160" y="74">A9</text><text x="201" y="74">A1</text><text x="242" y="74">A3</text><text x="283" y="74">A5</text><text x="324" y="74">A8</text><text x="365" y="74">A6</text><text x="406" y="74">A2</text></g>
+                  </g>
+                  <text x="22" y="124" fill="#17263a" font-size="25" font-weight="750" font-family="system-ui">8 / 10</text>
+                  <text x="123" y="122" fill="#718095" font-size="12" font-family="system-ui">assets exposed at the nominal point</text>
+                  <text x="123" y="143" fill="#9aa7b6" font-size="10" font-family="system-ui">Order shown; individual margin values not reproduced here.</text>
+                </svg>
+              </div>
+            </div>
+            <p class="figure-caption">Classical vs. refined margins and the nominal ordering. Summary retains the reported order and exposure count.</p>
+          </article>
+
+          <article class="figure-card">
+            <div class="figure-head"><div><span class="figure-num">Figure 02</span><h3>Sensitivity of Kendall’s τ</h3></div></div>
+            <div class="figure-art">
+              <img src="assets/Figure_02_QuantPlan_Parameter_Sensitivity.png" alt="Original Figure 2: sensitivity of Kendall's tau to Z, X, and T_cert" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <div class="figure-summary" hidden>
+                <svg viewBox="0 0 460 175" role="img" aria-label="Reported Kendall tau sensitivity summary for Z, X, and T certificate">
+                  <rect x="1" y="1" width="458" height="173" rx="14" fill="#f7fafc"/>
+                  <text x="22" y="30" fill="#718095" font-size="11" font-family="system-ui">REPORTED τ SENSITIVITY</text>
+                  <g font-family="system-ui">
+                    <text x="25" y="67" fill="#24364b" font-size="12" font-weight="700">Z · 5–20 years</text><rect x="170" y="51" width="185" height="19" rx="9" fill="#dff5ef"/><text x="368" y="66" fill="#078e83" font-size="12" font-weight="700">0.822 · no variation</text>
+                    <text x="25" y="101" fill="#24364b" font-size="12" font-weight="700">X · 1–10 years</text><rect x="170" y="85" width="185" height="19" rx="9" fill="#e7edff"/><text x="368" y="100" fill="#5679d7" font-size="12" font-weight="700">0.867 · no variation</text>
+                    <text x="25" y="135" fill="#24364b" font-size="12" font-weight="700">T_cert</text><text x="170" y="135" fill="#e06c54" font-size="13" font-weight="750">0.689 → 0.822</text><text x="293" y="135" fill="#718095" font-size="10">threshold at 1.0 year</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <p class="figure-caption">The README reports no τ variation across the tested Z and X ranges; τ changes in the T_cert sweep.</p>
+          </article>
+
+          <article class="figure-card">
+            <div class="figure-head"><div><span class="figure-num">Figure 03</span><h3>Pairwise ranking probabilities</h3></div></div>
+            <div class="figure-art">
+              <img src="assets/Figure_03_QuantPlan_Joint_Distribution.png" alt="Original Figure 3: pairwise ranking probability matrix from 10,000 Monte Carlo simulations" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <div class="figure-summary" hidden>
+                <svg viewBox="0 0 460 175" role="img" aria-label="Monte Carlo pairwise ranking summary with probability ranking unchanged and mean top-three overlap">
+                  <rect x="1" y="1" width="458" height="173" rx="14" fill="#f7fafc"/>
+                  <text x="22" y="30" fill="#718095" font-size="11" font-family="system-ui">10,000 MONTE CARLO SIMULATIONS</text>
+                  <text x="22" y="88" fill="#122033" font-size="38" font-weight="760" font-family="system-ui">0.23%</text>
+                  <text x="22" y="111" fill="#718095" font-size="12" font-family="system-ui">probability the full ranking is unchanged</text>
+                  <line x1="247" y1="52" x2="247" y2="135" stroke="#dfe6ee"/>
+                  <text x="274" y="88" fill="#078e83" font-size="34" font-weight="760" font-family="system-ui">0.759</text>
+                  <text x="274" y="111" fill="#718095" font-size="12" font-family="system-ui">mean top-3 overlap</text>
+                  <text x="22" y="151" fill="#9aa7b6" font-size="10" font-family="system-ui">Pairwise cell probabilities are available in the original matrix figure.</text>
+                </svg>
+              </div>
+            </div>
+            <p class="figure-caption">The underlying figure is a 10 × 10 pairwise probability matrix; the fallback reports aggregate results only.</p>
+          </article>
+
+          <article class="figure-card">
+            <div class="figure-head"><div><span class="figure-num">Figure 04</span><h3>Pairwise ranking instability</h3></div></div>
+            <div class="figure-art">
+              <img src="assets/Figure_04_QuantPlan_Decision_Flip_Probability.png" alt="Original Figure 4: pairwise ranking instability across assets" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <div class="figure-summary" hidden>
+                <svg viewBox="0 0 460 175" role="img" aria-label="Reported maximum pairwise instability of 0.454 between assets A7 and A9, with A2 and A10 close to zero">
+                  <rect x="1" y="1" width="458" height="173" rx="14" fill="#f7fafc"/>
+                  <text x="22" y="30" fill="#718095" font-size="11" font-family="system-ui">PAIRWISE INSTABILITY · REPORTED EXTREMES</text>
+                  <text x="24" y="69" fill="#24364b" font-size="12" font-weight="700" font-family="system-ui">A7 ↔ A9</text>
+                  <rect x="112" y="53" width="279" height="20" rx="10" fill="#e8eef3"/><rect x="112" y="53" width="253" height="20" rx="10" fill="#ffb354"/>
+                  <text x="402" y="69" fill="#bb6b19" font-size="13" font-weight="750" font-family="system-ui">0.454</text>
+                  <text x="24" y="111" fill="#24364b" font-size="12" font-weight="700" font-family="system-ui">A2 ↔ A10</text>
+                  <rect x="112" y="95" width="279" height="20" rx="10" fill="#e8eef3"/><rect x="112" y="95" width="6" height="20" rx="3" fill="#35bda9"/>
+                  <text x="402" y="111" fill="#078e83" font-size="12" font-weight="700" font-family="system-ui">near 0</text>
+                  <text x="112" y="145" fill="#9aa7b6" font-size="10" font-family="system-ui">Bars are scaled to the reported maximum; not the full matrix.</text>
+                </svg>
+              </div>
+            </div>
+            <p class="figure-caption">The largest reported pairwise instability is 0.454 for A7/A9; A2/A10 is reported as close to zero.</p>
+          </article>
+
+          <article class="figure-card">
+            <div class="figure-head"><div><span class="figure-num">Figure 05</span><h3>Joint temporal–operational stability map</h3></div></div>
+            <div class="figure-art">
+              <img src="assets/Figure_05_QuantPlan_Stability_Threshold.png" alt="Original Figure 5: joint temporal-operational stability map across Z and X" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <div class="figure-summary" hidden>
+                <svg viewBox="0 0 460 175" role="img" aria-label="Grid findings: within-model Kendall tau 1, mean exposed count approximately 7.6 of 10, model classification disagreement 48.4 percent">
+                  <rect x="1" y="1" width="458" height="173" rx="14" fill="#f7fafc"/>
+                  <text x="22" y="30" fill="#718095" font-size="11" font-family="system-ui">400 CELLS · Z × X COMPARATIVE GRID</text>
+                  <g font-family="system-ui">
+                    <rect x="22" y="47" width="126" height="83" rx="12" fill="#e3f7f2"/><text x="36" y="77" fill="#078e83" font-size="25" font-weight="760">1.000</text><text x="36" y="101" fill="#4b756f" font-size="11">within-model τ</text><text x="36" y="117" fill="#718095" font-size="10">all 400 cells</text>
+                    <rect x="165" y="47" width="126" height="83" rx="12" fill="#fff4e8"/><text x="179" y="77" fill="#c27b2b" font-size="25" font-weight="760">7.56 / 7.60</text><text x="179" y="101" fill="#826a4c" font-size="11">mean exposed</text><text x="179" y="117" fill="#718095" font-size="10">classical / refined</text>
+                    <rect x="308" y="47" width="130" height="83" rx="12" fill="#fff0ed"/><text x="322" y="77" fill="#e06c54" font-size="25" font-weight="760">48.4%</text><text x="322" y="101" fill="#8b6158" font-size="11">classification</text><text x="322" y="117" fill="#718095" font-size="10">disagreement</text>
+                  </g>
+                  <text x="22" y="153" fill="#9aa7b6" font-size="10" font-family="system-ui">Ranking invariance within a model does not imply agreement between models.</text>
+                </svg>
+              </div>
+            </div>
+            <p class="figure-caption">Across the 400-cell grid, each formulation retains its ranking, while the formulations often disagree on classification.</p>
+          </article>
+        </div>
+        <p class="figures-note">Fallback graphics are deliberately summaries, not reproductions of unavailable source plots. When the PNGs are present under <code>results/figures/</code>, the original figures display automatically.</p>
+      </div>
+    </section>
+
+    <section class="method-section" id="methodology">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">How the study is framed</p>
+          <h2 class="section-title">Explicit assumptions. Reproducible experiments.</h2>
+          <p class="section-intro">The current release is a synthetic, deterministic study designed to make the decision-stability framework testable.</p>
+        </div>
+        <div class="method-grid">
+          <article class="method-card"><h3>Experimental protocol</h3><p>Ten synthetic assets are evaluated with a fixed seed. The study combines a nominal ranking, parameter sensitivity, 10,000 joint Monte Carlo simulations, and a 20 × 20 comparative grid.</p><div class="method-chips"><span>n = 10 synthetic assets</span><span>10,000 simulations</span><span>400 grid cells</span><span>Seed 20261205</span></div></article>
+          <article class="method-card"><h3>Statistical choices</h3><p>Kendall’s τ compares rankings. Median is used for central tendency because of the heavy tail. Correlated Monte Carlo draws use a Gaussian copula.</p><div class="method-chips"><span>Kendall’s τ</span><span>Median</span><span>Gaussian copula</span><span>Deterministic figures</span></div></article>
+        </div>
+        <div class="scope-callout"><strong>Scope matters.</strong> Real-world validation on live TLS certificates, Value of Information (Figure 6), and Tranco Top 200 validation (Figure 7) are deferred to v0.2.0. The reported conclusions apply to the synthetic assets studied here; QuantPlan does not forecast a CRQC date or claim production readiness.</div>
+      </div>
+    </section>
+
+    <section class="citation-section" id="paper">
+      <div class="wrap">
+        <div class="citation-box">
+          <div>
+            <p class="citation-label">Cite this research</p>
+            <p class="citation-text">Baladi, S. (2026). <em>QuantPlan: Migration Decision Stability under Joint Temporal and Operational Uncertainty</em> (Version 0.1.0). Zenodo.</p>
+            <div class="citation-links"><a href="https://doi.org/10.6084/m9.figshare.35233930" target="_blank" rel="noopener">Figshare DOI ↗</a><a href="https://doi.org/10.17605/OSF.IO/NMFH3" target="_blank" rel="noopener">OSF preregistration ↗</a><a href="https://pypi.org/project/quantplan/" target="_blank" rel="noopener">Python package ↗</a><a href="https://orcid.org/0009-0003-8903-0029" target="_blank" rel="noopener">ORCID ↗</a></div>
+          </div>
+          <a class="citation-doi" href="https://doi.org/10.5281/zenodo.24856394" target="_blank" rel="noopener">doi:10.5281/zenodo.24856394 ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="documentation.html">Documentation</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="reports.html">Reports</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Repositories</h4>
+          <ul>
+            <li><a href="https://github.com/gitdeeper16/QuantPlan">GitHub</a></li>
+            <li><a href="https://gitlab.com/gitdeeper16/QuantPlan">GitLab</a></li>
+            <li><a href="https://gitea.com/gitdeeper16/QuantPlan">Gitea</a></li>
+            <li><a href="https://codeberg.org/gitdeeper16/QuantPlan">Codeberg</a></li>
+            <li><a href="https://bitbucket.org/gitdeeper16/QuantPlan">Bitbucket</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="https://pypi.org/project/quantplan/">PyPI Package</a></li>
+            <li><a href="https://doi.org/10.5281/zenodo.24856394">Zenodo DOI</a></li>
+            <li><a href="https://doi.org/10.6084/m9.figshare.35233930">Figshare DOI</a></li>
+            <li><a href="https://doi.org/10.17605/OSF.IO/NMFH3">OSF Preregistration</a></li>
+            <li><a href="https://orcid.org/0009-0003-8903-0029">ORCID</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="copyright">© 2026 QuantPlan | Samir Baladi | CC-BY-4.0</p>
+    </div>
+  </footer>
+</body>
+</html>
