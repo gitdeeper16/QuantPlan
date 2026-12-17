@@ -19,7 +19,7 @@
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--8903--0029-a6ce39?logo=orcid&logoColor=white)](https://orcid.org/0009-0003-8903-0029)
 [![Status](https://img.shields.io/badge/Status-Research%20Draft%20v0.1.0-orange)](CHANGELOG.md)
 
-[Website](https://quantplan.netlify.app) ·
+[Website (primary)](https://gitdeeper16.github.io/QuantPlan/) · [Website (backup)](https://quantplan.netlify.app/) ·
 [Paper (PDF)](docs/manuscript/QuantPlan_Research_Paper_v0.1.0.pdf) ·
 [LaTeX source](docs/manuscript/tex) ·
 [PyPI](https://pypi.org/project/quantplan/) ·
@@ -523,7 +523,8 @@ OSF preregistration: <https://doi.org/10.17605/OSF.IO/NMFH3>
 |---|---|
 | Email | gitdeeper@gmail.com |
 | ORCID | [0009-0003-8903-0029](https://orcid.org/0009-0003-8903-0029) |
-| Website | [quantplan.netlify.app](https://quantplan.netlify.app) |
+| Website (primary) | [gitdeeper16.github.io/QuantPlan](https://gitdeeper16.github.io/QuantPlan/) |
+| Website (backup) | [quantplan.netlify.app](https://quantplan.netlify.app/) |
 | Mirrors | [GitHub](https://github.com/gitdeeper16/QuantPlan) · [GitLab](https://gitlab.com/gitdeeper16/QuantPlan) · [Gitea](https://gitea.com/gitdeeper16/QuantPlan) · [Codeberg](https://codeberg.org/gitdeeper16/QuantPlan) · [Bitbucket](https://bitbucket.org/gitdeeper16/QuantPlan) |
 
 ## License
